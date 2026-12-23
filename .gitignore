@@ -1,0 +1,20 @@
+# Nuxt dev/build outputs
+.nuxt
+.output
+.nitro
+.cache
+dist
+node_modules
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Wrangler local state
+.wrangler
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

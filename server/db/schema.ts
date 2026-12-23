@@ -1,0 +1,117 @@
+import {
+  boolean,
+  int,
+  mysqlTable,
+  text,
+  timestamp,
+  varchar,
+} from 'drizzle-orm/mysql-core'
+
+export const adminUsers = mysqlTable('admin_users', {
+  id: int('id').autoincrement().primaryKey(),
+  email: varchar('email', { length: 190 }).notNull().unique(),
+  name: varchar('name', { length: 120 }).notNull().default('Administrator'),
+  passwordHash: varchar('password_hash', { length: 255 }).notNull(),
+  lastLoginAt: timestamp('last_login_at'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow(),
+})
+
+export const siteSettings = mysqlTable('site_settings', {
+  key: varchar('key', { length: 80 }).primaryKey(),
+  value: text('value').notNull(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow(),
+})
+
+export const services = mysqlTable('services', {
+  id: int('id').autoincrement().primaryKey(),
+  number: varchar('number', { length: 8 }).notNull().default('01'),
+  title: varchar('title', { length: 160 }).notNull(),
+  tag: varchar('tag', { length: 160 }).notNull().default(''),
+  description: text('description').notNull(),
+  icon: varchar('icon', { length: 32 }).notNull().default('truck'),
+  featured: boolean('featured').notNull().default(false),
+  sortOrder: int('sort_order').notNull().default(0),
+  isActive: boolean('is_active').notNull().default(true),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow(),
+})
+
+export const processSteps = mysqlTable('process_steps', {
+  id: int('id').autoincrement().primaryKey(),
+  number: varchar('number', { length: 8 }).notNull().default('01'),
+  title: varchar('title', { length: 160 }).notNull(),
+  description: text('description').notNull(),
+  icon: varchar('icon', { length: 32 }).notNull().default('message'),
+  featured: boolean('featured').notNull().default(false),
+  sortOrder: int('sort_order').notNull().default(0),
+  isActive: boolean('is_active').notNull().default(true),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow(),
+})
+
+export const advantages = mysqlTable('advantages', {
+  id: int('id').autoincrement().primaryKey(),
+  number: varchar('number', { length: 8 }).notNull().default('01'),
+  title: varchar('title', { length: 160 }).notNull(),
+  description: text('description').notNull(),
+  icon: varchar('icon', { length: 32 }).notNull().default('shield'),
+  sortOrder: int('sort_order').notNull().default(0),
+  isActive: boolean('is_active').notNull().default(true),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow(),
+})
+
+export const inquiries = mysqlTable('inquiries', {
+  id: int('id').autoincrement().primaryKey(),
+  name: varchar('name', { length: 120 }).notNull(),
+  phone: varchar('phone', { length: 40 }).notNull(),
+  origin: varchar('origin', { length: 160 }).notNull().default(''),
+  destination: varchar('destination', { length: 160 }).notNull().default(''),
+  service: varchar('service', { length: 160 }).notNull().default(''),
+  message: text('message').notNull(),
+  status: varchar('status', { length: 20 }).notNull().default('baru'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow(),
+})
+
+export const customers = mysqlTable('customers', {
+  id: int('id').autoincrement().primaryKey(),
+  name: varchar('name', { length: 190 }).notNull(),
+  contactName: varchar('contact_name', { length: 120 }).notNull().default(''),
+  phone: varchar('phone', { length: 40 }).notNull().default(''),
+  email: varchar('email', { length: 190 }).notNull().default(''),
+  address: text('address').notNull(),
+  notes: text('notes').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow(),
+})
+
+export const documents = mysqlTable('documents', {
+  id: int('id').autoincrement().primaryKey(),
+  type: varchar('type', { length: 20 }).notNull(),
+  number: varchar('number', { length: 60 }).notNull(),
+  docDate: varchar('doc_date', { length: 10 }).notNull(),
+  status: varchar('status', { length: 20 }).notNull().default('draft'),
+  customerId: int('customer_id'),
+  customerName: varchar('customer_name', { length: 190 }).notNull(),
+  customerAttn: varchar('customer_attn', { length: 190 }).notNull().default(''),
+  customerAddress: text('customer_address').notNull(),
+  customerPhone: varchar('customer_phone', { length: 40 }).notNull().default(''),
+  customerEmail: varchar('customer_email', { length: 190 }).notNull().default(''),
+  subject: varchar('subject', { length: 190 }).notNull().default(''),
+  intro: text('intro').notNull(),
+  closing: text('closing').notNull(),
+  notes: text('notes').notNull(),
+  items: text('items').notNull(),
+  subtotal: varchar('subtotal', { length: 24 }).notNull().default('0'),
+  discount: varchar('discount', { length: 24 }).notNull().default('0'),
+  taxPercent: varchar('tax_percent', { length: 12 }).notNull().default('0'),
+  taxAmount: varchar('tax_amount', { length: 24 }).notNull().default('0'),
+  total: varchar('total', { length: 24 }).notNull().default('0'),
+  paidAmount: varchar('paid_amount', { length: 24 }).notNull().default('0'),
+  sourceQuotationId: int('source_quotation_id'),
+  convertedInvoiceId: int('converted_invoice_id'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow(),
+})

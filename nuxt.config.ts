@@ -1,0 +1,56 @@
+import tailwindcss from '@tailwindcss/vite'
+
+export default defineNuxtConfig({
+  compatibilityDate: '2025-03-01',
+  devtools: { enabled: false },
+
+  modules: ['nuxt-auth-utils'],
+
+  css: ['~/assets/css/main.css'],
+
+  vite: {
+    plugins: [tailwindcss()],
+  },
+
+  nitro: {
+    preset: 'cloudflare_module',
+    cloudflare: {
+      deployConfig: true,
+      nodeCompat: true,
+    },
+  },
+
+  runtimeConfig: {
+    databaseUrl: process.env.DATABASE_URL || '',
+    public: {
+      r2BaseUrl: process.env.NUXT_PUBLIC_R2_BASE_URL || '',
+    },
+  },
+
+  app: {
+    head: {
+      htmlAttrs: { lang: 'id' },
+      title: 'PT Trijaya Mandiri Khatulistiwa — Kirim Apa Saja, Ke Mana Saja',
+      meta: [
+        { charset: 'utf-8' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'theme-color', content: '#f4f0e9' },
+        {
+          name: 'description',
+          content:
+            'PT Trijaya Mandiri Khatulistiwa melayani pengiriman barang di Kalimantan Barat secara profesional, terukur, dan mudah dihubungi — dari gudang Anda hingga tujuan.',
+        },
+      ],
+      link: [
+        { rel: 'preload', as: 'image', type: 'image/png', href: '/images/loading-truck-poster.png' },
+        { rel: 'preload', as: 'image', type: 'image/png', href: '/images/hero-trijaya-hub.png' },
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        {
+          rel: 'stylesheet',
+          href: 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap',
+        },
+      ],
+    },
+  },
+})
