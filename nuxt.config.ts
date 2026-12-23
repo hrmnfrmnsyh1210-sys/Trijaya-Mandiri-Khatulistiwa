@@ -13,7 +13,9 @@ export default defineNuxtConfig({
   },
 
   nitro: {
-    preset: 'cloudflare_module',
+    // Vercel men-set env VERCEL=1 saat build; selain itu default Cloudflare.
+    // Override kapan pun lewat env NITRO_PRESET (mis. NITRO_PRESET=vercel).
+    preset: process.env.NITRO_PRESET || (process.env.VERCEL ? 'vercel' : 'cloudflare_module'),
     cloudflare: {
       deployConfig: true,
       nodeCompat: true,

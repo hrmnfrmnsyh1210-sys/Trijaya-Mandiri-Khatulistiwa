@@ -1,6 +1,7 @@
 # Nuxt dev/build outputs
 .nuxt
 .output
+.vercel
 .nitro
 .cache
 dist

@@ -108,6 +108,19 @@ Bagian kontak di beranda (`SceneClosing.vue`) memiliki formulir singkat (nama, n
 
 Jika TiDB tidak dapat dihubungi atau tabel belum dibuat, `/api/content` mengembalikan konten bawaan dari `shared/content.ts` sehingga situs publik tetap tampil normal. Panel admin membutuhkan koneksi database.
 
+## Deploy ke Vercel
+
+Preset Nitro dipilih otomatis di `nuxt.config.ts`: bila env `VERCEL` ter-set (otomatis di Vercel), dipakai preset `vercel`; selain itu `cloudflare_module`. Override bisa lewat env `NITRO_PRESET` (mis. `NITRO_PRESET=vercel`).
+
+Di dashboard Vercel (Project → Settings → Environment Variables) isi, untuk Production (& Preview bila perlu):
+
+| Env | Keterangan |
+| --- | --- |
+| `NUXT_DATABASE_URL` | Connection string TiDB, sama dengan `DATABASE_URL` di `.env` |
+| `NUXT_SESSION_PASSWORD` | Kunci enkripsi cookie sesi (minimal 32 karakter) |
+
+Tidak perlu mengatur Build/Output Directory manual — biarkan deteksi framework Nuxt, build command `npm run build`. Hasilnya berupa `.vercel/output` (Serverless Functions).
+
 ## Deploy ke Cloudflare Workers
 
 Build produksi memakai preset `cloudflare_module`:
