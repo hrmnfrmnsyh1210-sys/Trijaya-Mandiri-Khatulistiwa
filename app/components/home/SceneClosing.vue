@@ -144,7 +144,7 @@ useReveal(sectionRef)
           <circle cx="360" cy="288" r="8" fill="#FFFFFF" fill-opacity="0.3" />
           <circle cx="895" cy="355" r="8" fill="#FFFFFF" fill-opacity="0.25" />
         </svg>
-        <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.06]" aria-hidden="true" />
+        <div class="noise-overlay pointer-events-none max-lg:hidden absolute inset-0 opacity-[0.06]" aria-hidden="true" />
 
         <div class="relative z-10 grid items-center gap-10 lg:grid-cols-[1.06fr_0.94fr] lg:gap-14">
           <!-- Left: CTA copy -->

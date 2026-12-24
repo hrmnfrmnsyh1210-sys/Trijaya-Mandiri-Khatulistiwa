@@ -111,7 +111,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   letterheadEmail: 'trijayamandirikhatulistiwa277@gmail.com',
   city: 'Pontianak',
   signerName: 'Rido Alfa Rizki',
-  signerTitle: 'Komisaris',
+  signerTitle: 'Direktur Utama',
   bankName: 'BCA',
   bankAccountNumber: '3470217650',
   bankAccountName: 'Rido Alfa Rizki',

@@ -84,7 +84,7 @@ onUnmounted(() => {
       class="dotted-grid pointer-events-none absolute inset-0 -z-10 opacity-40 [mask-image:linear-gradient(to_bottom,transparent_2%,black_22%,black_70%,transparent_96%)]"
       aria-hidden="true"
     />
-    <div class="noise-overlay pointer-events-none absolute inset-0 -z-10 opacity-[0.035]" aria-hidden="true" />
+    <div class="noise-overlay pointer-events-none max-lg:hidden absolute inset-0 -z-10 opacity-[0.035]" aria-hidden="true" />
 
     <div class="relative z-10 mx-auto w-full max-w-[1340px] px-5 sm:px-8">
       <div

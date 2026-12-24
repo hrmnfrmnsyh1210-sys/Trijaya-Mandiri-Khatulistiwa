@@ -20,6 +20,9 @@ let maxTimer: ReturnType<typeof setTimeout> | null = null
 let pageLoaded = false
 let reducedMotion = false
 let finished = false
+let videoEnabled = false
+let videoPlaying = false
+let videoPlayingAt = 0
 
 const setScrollLocked = (locked: boolean) => {
   document.documentElement.style.overflow = locked ? 'hidden' : ''
@@ -58,7 +61,9 @@ const tick = (now: number) => {
     progress.value = nextProgress
   }
 
-  if (pageLoaded && timeRatio >= 1) {
+  // Tunggu video benar-benar bermain (bukan hanya poster) sebelum
+  // loading screen ditutup, agar animasi truk sempat terlihat di HP.
+  if (pageLoaded && timeRatio >= 1 && (!videoEnabled || (videoPlaying && now - videoPlayingAt >= 900))) {
     finish()
     return
   }
@@ -77,8 +82,22 @@ onMounted(() => {
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
   const slowConnection = connection?.saveData || connection?.effectiveType === 'slow-2g' || connection?.effectiveType === '2g'
   if (!reducedMotion && !slowConnection && videoRef.value) {
+    videoEnabled = true
+    videoRef.value.addEventListener('playing', () => { videoPlaying = true; videoPlayingAt = performance.now() }, { once: true })
+    // Atribut `muted` di template tidak selalu menjadi properti `muted`
+    // di elemen (bug lama Vue/Safari) sehingga autoplay ditolak. Setel
+    // propertinya langsung sebelum memanggil play().
+    videoRef.value.muted = true
+    videoRef.value.playsInline = true
     videoRef.value.preload = 'auto'
-    videoRef.value.play().catch(() => {})
+    videoRef.value.play().catch(() => {
+      // Autoplay tetap ditolak browser: tampilkan poster, jangan ditunggu.
+      videoEnabled = false
+    })
+  } else if (videoRef.value) {
+    // Atribut autoplay di template dimatikan lagi untuk kasus ini.
+    videoRef.value.removeAttribute('autoplay')
+    videoRef.value.pause()
   }
 
   if (document.readyState === 'complete') {
@@ -96,11 +115,10 @@ onMounted(() => {
     rafId = requestAnimationFrame(tick)
   }
 
-  // Jangan menahan halaman bila ada aset yang macet.
+  // Jangan menahan halaman bila ada aset yang macet, termasuk bila
+  // video tidak kunjung bermain di jaringan lambat.
   maxTimer = setTimeout(() => {
-    if (finished) return
-    pageLoaded = true
-    if (reducedMotion) finish()
+    finish()
   }, MAX_WAIT_MS)
 })
 
@@ -133,7 +151,7 @@ onBeforeUnmount(() => {
       class="dotted-grid pointer-events-none absolute inset-0 opacity-40 [mask-image:radial-gradient(78%_68%_at_50%_44%,black_18%,transparent_100%)]"
       aria-hidden="true"
     />
-    <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.035]" aria-hidden="true" />
+    <div class="noise-overlay pointer-events-none max-lg:hidden absolute inset-0 opacity-[0.035]" aria-hidden="true" />
 
     <div class="relative flex h-full flex-col">
       <!-- Top bar -->
@@ -163,9 +181,10 @@ onBeforeUnmount(() => {
             src="/aset-loading.mp4"
             poster="/images/loading-truck-poster.png"
             muted
+            autoplay
             loop
             playsinline
-            preload="metadata"
+            preload="auto"
             disablepictureinpicture
             aria-hidden="true"
             tabindex="-1"

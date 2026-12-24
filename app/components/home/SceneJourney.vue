@@ -130,7 +130,7 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
             class="pointer-events-none absolute -right-24 -top-20 h-72 w-72 rounded-full glow-fade text-brand/25"
             aria-hidden="true"
           />
-          <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.06]" aria-hidden="true" />
+          <div class="noise-overlay pointer-events-none max-lg:hidden absolute inset-0 opacity-[0.06]" aria-hidden="true" />
 
           <div class="relative z-10">
             <span

@@ -435,7 +435,7 @@ const save = async () => {
                 type="text"
                 class="admin-input"
                 maxlength="120"
-                placeholder="Komisaris"
+                placeholder="Direktur Utama"
                 :disabled="saving"
               />
             </div>

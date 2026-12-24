@@ -52,7 +52,7 @@ const waExternal = computed(() => waHref.value.startsWith('http'))
       class="pointer-events-none absolute -right-20 bottom-0 h-96 w-96 rounded-full glow-fade text-brand/10"
       aria-hidden="true"
     />
-    <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.05]" aria-hidden="true" />
+    <div class="noise-overlay pointer-events-none max-lg:hidden absolute inset-0 opacity-[0.05]" aria-hidden="true" />
 
     <!-- Giant watermark -->
     <div

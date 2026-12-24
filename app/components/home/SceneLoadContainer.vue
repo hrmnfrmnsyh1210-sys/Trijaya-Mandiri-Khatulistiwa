@@ -41,7 +41,7 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
       class="pointer-events-none absolute inset-0 opacity-[0.22] [background-image:radial-gradient(rgba(255,255,255,0.2)_1px,transparent_1px)] [background-size:26px_26px] [mask-image:linear-gradient(to_bottom,black,transparent_65%)]"
       aria-hidden="true"
     />
-    <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.06]" aria-hidden="true" />
+    <div class="noise-overlay pointer-events-none max-lg:hidden absolute inset-0 opacity-[0.06]" aria-hidden="true" />
 
     <div class="relative z-10 mx-auto w-full max-w-[1340px] px-5 sm:px-8">
       <!-- Header -->
