@@ -234,7 +234,7 @@ onUnmounted(() => {
           </svg>
 
           <img
-            :src="settings.heroShipUrl || '/images/hero-trijaya-hub.png'"
+            :src="settings.heroShipUrl || '/images/hero-trijaya-hub-v2.png'"
             alt="Ilustrasi 3D gudang Trijaya Mandiri Khatulistiwa dengan truk pengiriman, paket, dan jalur distribusi"
             width="682"
             height="466"

@@ -103,7 +103,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   email: '[EMAIL]',
   address: '[ALAMAT]',
   workingHours: '[JAM KERJA]',
-  heroShipUrl: '/images/hero-trijaya-hub.png',
+  heroShipUrl: '/images/hero-trijaya-hub-v2.png',
   npwp: '266643907707000',
   letterheadAddress:
     'Jl. Budi Utomo Komp. Purnajaya I No. 28, Kel. Siantan Hilir, Pontianak Utara – Kalimantan Barat',

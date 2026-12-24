@@ -54,7 +54,7 @@ export default defineNuxtConfig({
       ],
       link: [
         { rel: 'preload', as: 'image', type: 'image/png', href: '/images/loading-truck-poster.png' },
-        { rel: 'preload', as: 'image', type: 'image/png', href: '/images/hero-trijaya-hub.png' },
+        { rel: 'preload', as: 'image', type: 'image/png', href: '/images/hero-trijaya-hub-v2.png' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         {

@@ -155,7 +155,7 @@ const save = async () => {
               type="text"
               class="admin-input"
               maxlength="300"
-              placeholder="/images/hero-trijaya-hub.png"
+              placeholder="/images/hero-trijaya-hub-v2.png"
               :disabled="saving"
             />
             <p class="mt-1.5 text-[11.5px] text-ink-mute">
