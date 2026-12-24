@@ -118,6 +118,7 @@ Di dashboard Vercel (Project → Settings → Environment Variables) isi, untuk 
 | --- | --- |
 | `NUXT_DATABASE_URL` | Connection string TiDB, sama dengan `DATABASE_URL` di `.env` |
 | `NUXT_SESSION_PASSWORD` | Kunci enkripsi cookie sesi (minimal 32 karakter) |
+| `NUXT_PUBLIC_SITE_URL` | Domain kanonis `https://www.tjmk.biz.id` (untuk canonical, OpenGraph, sitemap, robots.txt) |
 
 Tidak perlu mengatur Build/Output Directory manual — biarkan deteksi framework Nuxt, build command `npm run build`. Hasilnya berupa `.vercel/output` (Serverless Functions).
 
@@ -139,4 +140,4 @@ Setel secret berikut di Cloudflare (Dashboard → Workers → Settings → Varia
 | `NUXT_DATABASE_URL` | Connection string TiDB, sama dengan `DATABASE_URL` di `.env` |
 | `NUXT_SESSION_PASSWORD` | Kunci enkripsi cookie sesi (minimal 32 karakter, gunakan nilai yang sama dengan `.env` atau buat baru) |
 
-`NUXT_PUBLIC_R2_BASE_URL` bersifat opsional dan dapat diisi sebagai variable biasa.
+`NUXT_PUBLIC_R2_BASE_URL` bersifat opsional dan dapat diisi sebagai variable biasa. `NUXT_PUBLIC_SITE_URL` juga diisi sebagai variable biasa dengan nilai `https://www.tjmk.biz.id` agar canonical/OpenGraph/sitemap/robots.txt memakai domain baru (bila tidak diisi, fallback-nya sudah `https://www.tjmk.biz.id` dari `nuxt.config.ts`).

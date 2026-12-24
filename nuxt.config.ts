@@ -28,7 +28,7 @@ export default defineNuxtConfig({
       r2BaseUrl: process.env.NUXT_PUBLIC_R2_BASE_URL || '',
       // Domain kanonis untuk SEO (canonical, OpenGraph, sitemap).
       // Override kapan pun lewat env NUXT_PUBLIC_SITE_URL.
-      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://trijaya-mandiri-khatulistiwa-three.vercel.app',
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://www.tjmk.biz.id',
     },
   },
 
