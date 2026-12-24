@@ -26,6 +26,9 @@ export default defineNuxtConfig({
     databaseUrl: process.env.DATABASE_URL || '',
     public: {
       r2BaseUrl: process.env.NUXT_PUBLIC_R2_BASE_URL || '',
+      // Domain kanonis untuk SEO (canonical, OpenGraph, sitemap).
+      // Override kapan pun lewat env NUXT_PUBLIC_SITE_URL.
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://trijaya-mandiri-khatulistiwa-three.vercel.app',
     },
   },
 
@@ -42,6 +45,12 @@ export default defineNuxtConfig({
           content:
             'PT Trijaya Mandiri Khatulistiwa melayani pengiriman barang di Kalimantan Barat secara profesional, terukur, dan mudah dihubungi — dari gudang Anda hingga tujuan.',
         },
+        {
+          name: 'keywords',
+          content:
+            'Trijaya Mandiri, PT Trijaya Mandiri Khatulistiwa, jasa pengiriman Kalimantan Barat, ekspedisi Pontianak, kirim barang Kalimantan Barat, logistik Kalimantan Barat, pengiriman darat, distribusi barang, muatan kontainer',
+        },
+        { name: 'author', content: 'PT Trijaya Mandiri Khatulistiwa' },
       ],
       link: [
         { rel: 'preload', as: 'image', type: 'image/png', href: '/images/loading-truck-poster.png' },

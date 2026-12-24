@@ -142,7 +142,8 @@ const waExternal = computed(() => waHref.value.startsWith('http'))
         class="mt-14 flex flex-col gap-4 border-t border-white/10 pt-6 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between"
       >
         <p>&copy; {{ new Date().getFullYear() }} {{ settings.companyName }}. Seluruh hak cipta dilindungi.</p>
-        <div class="flex items-center gap-6">
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <span>Herman Firmansyah — IT Specialist</span>
           <span>Kalimantan Barat, Indonesia</span>
           <a
             href="#beranda"

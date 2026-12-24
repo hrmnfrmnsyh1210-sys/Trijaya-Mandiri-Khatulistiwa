@@ -1,4 +1,10 @@
 <script setup lang="ts">
+// Panel admin tidak boleh terindeks mesin pencari.
+useSeoMeta({
+  title: 'Admin — PT Trijaya Mandiri Khatulistiwa',
+  robots: 'noindex, nofollow',
+})
+
 import {
   ArrowUpRight,
   ExternalLink,
