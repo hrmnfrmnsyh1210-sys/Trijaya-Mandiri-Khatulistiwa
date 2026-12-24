@@ -71,12 +71,14 @@ onMounted(() => {
   startedAt = performance.now()
   setScrollLocked(true)
 
-  // Video hanya diputar di desktop: di perangkat sentuh poster statis
-  // saja yang dipakai agar tidak ada decode video yang merebut bandwidth
-  // dan CPU dari pemuatan halaman.
-  const isTouchDevice = window.matchMedia('(pointer: coarse)').matches
-  if (!reducedMotion && !isTouchDevice) {
-    videoRef.value?.play().catch(() => {})
+  // Video loading diputar juga di HP (muted + playsinline), kecuali bila
+  // pengguna mengaktifkan penghemat data / koneksi sangat lambat /
+  // reduced-motion — dalam kasus itu poster statis yang ditampilkan.
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+  const slowConnection = connection?.saveData || connection?.effectiveType === 'slow-2g' || connection?.effectiveType === '2g'
+  if (!reducedMotion && !slowConnection && videoRef.value) {
+    videoRef.value.preload = 'auto'
+    videoRef.value.play().catch(() => {})
   }
 
   if (document.readyState === 'complete') {
