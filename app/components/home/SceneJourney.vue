@@ -54,11 +54,11 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
     class="relative scroll-mt-24 overflow-hidden bg-cream py-16 sm:py-24 lg:py-28"
   >
     <div
-      class="pointer-events-none absolute -right-40 top-10 h-[460px] w-[460px] rounded-full bg-brand/[0.07] blur-[120px]"
+      class="pointer-events-none absolute -right-40 top-10 h-[460px] w-[460px] rounded-full glow-fade text-brand/[0.07]"
       aria-hidden="true"
     />
     <div
-      class="pointer-events-none absolute -left-32 bottom-0 h-96 w-96 rounded-full bg-white/80 blur-[110px]"
+      class="pointer-events-none absolute -left-32 bottom-0 h-96 w-96 rounded-full glow-fade text-white/80"
       aria-hidden="true"
     />
 
@@ -96,7 +96,7 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
             class="group relative flex min-h-0 flex-col overflow-hidden rounded-[28px] border border-black/[0.06] bg-white p-6 shadow-[0_18px_45px_-38px_rgba(60,36,10,0.4)] transition-all duration-300 hover:-translate-y-1.5 hover:border-brand/25 hover:shadow-[0_28px_60px_-34px_rgba(60,36,10,0.38)] sm:min-h-[225px] sm:p-7 lg:min-h-[238px]"
           >
             <div
-              class="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-brand-soft opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
+              class="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full glow-fade text-brand-soft opacity-0 transition-opacity duration-500 group-hover:opacity-100"
               aria-hidden="true"
             />
             <div class="relative flex items-start justify-between">
@@ -127,10 +127,10 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
           class="relative flex flex-col overflow-hidden rounded-[32px] bg-ink p-6 text-white shadow-[0_36px_80px_-42px_rgba(23,21,17,0.85)] sm:p-8 lg:min-h-[496px]"
         >
           <div
-            class="pointer-events-none absolute -right-24 -top-20 h-72 w-72 rounded-full bg-brand/25 blur-[90px]"
+            class="pointer-events-none absolute -right-24 -top-20 h-72 w-72 rounded-full glow-fade text-brand/25"
             aria-hidden="true"
           />
-          <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-soft-light" aria-hidden="true" />
+          <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.06]" aria-hidden="true" />
 
           <div class="relative z-10">
             <span

@@ -30,18 +30,18 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
   >
     <!-- Ambient glows -->
     <div
-      class="pointer-events-none absolute -left-24 top-10 h-[420px] w-[420px] rounded-full bg-brand/20 blur-[130px]"
+      class="pointer-events-none absolute -left-24 top-10 h-[420px] w-[420px] rounded-full glow-fade text-brand/20"
       aria-hidden="true"
     />
     <div
-      class="pointer-events-none absolute -bottom-32 -right-20 h-[460px] w-[460px] rounded-full bg-brand-light/10 blur-[140px]"
+      class="pointer-events-none absolute -bottom-32 -right-20 h-[460px] w-[460px] rounded-full glow-fade text-brand-light/10"
       aria-hidden="true"
     />
     <div
       class="pointer-events-none absolute inset-0 opacity-[0.22] [background-image:radial-gradient(rgba(255,255,255,0.2)_1px,transparent_1px)] [background-size:26px_26px] [mask-image:linear-gradient(to_bottom,black,transparent_65%)]"
       aria-hidden="true"
     />
-    <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-soft-light" aria-hidden="true" />
+    <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.06]" aria-hidden="true" />
 
     <div class="relative z-10 mx-auto w-full max-w-[1340px] px-5 sm:px-8">
       <!-- Header -->
@@ -84,7 +84,7 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
           class="relative mx-auto mt-1 w-full max-w-[300px] sm:max-w-[420px] lg:mt-0 lg:justify-self-end xl:max-w-[520px]"
         >
           <div
-            class="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[72%] w-[72%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,107,26,0.34)_0%,rgba(255,107,26,0.12)_48%,rgba(255,107,26,0)_74%)] blur-[52px]"
+            class="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[72%] w-[72%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,107,26,0.34)_0%,rgba(255,107,26,0.12)_48%,rgba(255,107,26,0)_74%)]"
             aria-hidden="true"
           />
           <img
@@ -94,7 +94,7 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
             height="462"
             loading="lazy"
             decoding="async"
-            class="animate-float-soft relative block w-full select-none drop-shadow-[0_34px_46px_rgba(0,0,0,0.5)]"
+            class="animate-float-soft relative block w-full select-none "
           />
         </div>
       </div>

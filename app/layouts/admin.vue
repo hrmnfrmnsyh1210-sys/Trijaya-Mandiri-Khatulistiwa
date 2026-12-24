@@ -90,7 +90,7 @@ useHead({
   <div class="min-h-screen bg-[#f6f2ec] text-ink lg:flex">
     <!-- Top bar mobile -->
     <header
-      class="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-black/[0.06] bg-white/90 px-4 py-3 backdrop-blur-xl lg:hidden"
+      class="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-black/[0.06] bg-white/90 px-4 py-3 lg:hidden"
     >
       <NuxtLink to="/admin" class="flex items-baseline gap-0.5 font-display text-[23px] font-extrabold leading-none tracking-[-0.055em] text-ink">
         <span>trijaya</span>
@@ -130,14 +130,14 @@ useHead({
       :class="mobileOpen ? 'translate-x-0' : '-translate-x-full'"
     >
       <div
-        class="pointer-events-none absolute -left-20 top-0 h-72 w-72 rounded-full bg-brand/25 blur-[90px]"
+        class="pointer-events-none absolute -left-20 top-0 h-72 w-72 rounded-full glow-fade text-brand/25"
         aria-hidden="true"
       />
       <div
-        class="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-brand/10 blur-[90px]"
+        class="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full glow-fade text-brand/10"
         aria-hidden="true"
       />
-      <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.05] mix-blend-soft-light" aria-hidden="true" />
+      <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.05]" aria-hidden="true" />
 
       <div class="relative flex items-center justify-between px-6 pb-5 pt-6">
         <div>

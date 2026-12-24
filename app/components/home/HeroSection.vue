@@ -73,18 +73,18 @@ onUnmounted(() => {
       aria-hidden="true"
     />
     <div
-      class="pointer-events-none absolute -left-48 top-1/4 -z-20 h-[560px] w-[560px] rounded-full bg-white/70 blur-[130px]"
+      class="pointer-events-none absolute -left-48 top-1/4 -z-20 h-[560px] w-[560px] rounded-full glow-fade text-white/70"
       aria-hidden="true"
     />
     <div
-      class="pointer-events-none absolute -right-28 top-24 -z-20 h-[440px] w-[440px] rounded-full bg-brand/[0.08] blur-[100px]"
+      class="pointer-events-none absolute -right-28 top-24 -z-20 h-[440px] w-[440px] rounded-full glow-fade text-brand/[0.08]"
       aria-hidden="true"
     />
     <div
       class="dotted-grid pointer-events-none absolute inset-0 -z-10 opacity-40 [mask-image:linear-gradient(to_bottom,transparent_2%,black_22%,black_70%,transparent_96%)]"
       aria-hidden="true"
     />
-    <div class="noise-overlay pointer-events-none absolute inset-0 -z-10 opacity-[0.035] mix-blend-multiply" aria-hidden="true" />
+    <div class="noise-overlay pointer-events-none absolute inset-0 -z-10 opacity-[0.035]" aria-hidden="true" />
 
     <div class="relative z-10 mx-auto w-full max-w-[1340px] px-5 sm:px-8">
       <div
@@ -218,7 +218,7 @@ onUnmounted(() => {
         >
           <!-- Warm halo behind the artwork -->
           <div
-            class="pointer-events-none absolute left-1/2 top-1/2 -z-20 h-[84%] w-[84%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,107,26,0.26)_0%,rgba(255,170,110,0.15)_45%,rgba(255,255,255,0)_72%)] blur-[42px]"
+            class="pointer-events-none absolute left-1/2 top-1/2 -z-20 h-[84%] w-[84%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,107,26,0.26)_0%,rgba(255,170,110,0.15)_45%,rgba(255,255,255,0)_72%)]"
             aria-hidden="true"
           />
           <!-- Slowly rotating dashed orbit -->
@@ -240,7 +240,7 @@ onUnmounted(() => {
             height="466"
             fetchpriority="high"
             decoding="async"
-            class="animate-float-soft relative mx-auto block w-full max-w-[560px] select-none drop-shadow-[0_32px_40px_rgba(73,42,10,0.18)] sm:max-w-[620px] lg:max-w-none"
+            class="animate-float-soft relative mx-auto block w-full max-w-[560px] select-none sm:max-w-[620px] lg:max-w-none"
           />
         </div>
       </div>

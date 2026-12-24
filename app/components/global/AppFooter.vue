@@ -45,14 +45,14 @@ const waExternal = computed(() => waHref.value.startsWith('http'))
   <footer class="relative overflow-hidden rounded-t-[40px] bg-ink text-white sm:rounded-t-[56px]">
     <!-- Ambient accents -->
     <div
-      class="pointer-events-none absolute -left-24 top-0 h-80 w-80 rounded-full bg-brand/15 blur-[110px]"
+      class="pointer-events-none absolute -left-24 top-0 h-80 w-80 rounded-full glow-fade text-brand/15"
       aria-hidden="true"
     />
     <div
-      class="pointer-events-none absolute -right-20 bottom-0 h-96 w-96 rounded-full bg-brand/10 blur-[130px]"
+      class="pointer-events-none absolute -right-20 bottom-0 h-96 w-96 rounded-full glow-fade text-brand/10"
       aria-hidden="true"
     />
-    <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.05] mix-blend-soft-light" aria-hidden="true" />
+    <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.05]" aria-hidden="true" />
 
     <!-- Giant watermark -->
     <div

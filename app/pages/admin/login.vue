@@ -62,14 +62,14 @@ const handleSubmit = async () => {
       aria-hidden="true"
     />
     <div
-      class="pointer-events-none absolute -left-40 top-1/3 -z-20 h-[520px] w-[520px] rounded-full bg-white/70 blur-[130px]"
+      class="pointer-events-none absolute -left-40 top-1/3 -z-20 h-[520px] w-[520px] rounded-full glow-fade text-white/70"
       aria-hidden="true"
     />
     <div
       class="dotted-grid pointer-events-none absolute inset-0 -z-10 opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
       aria-hidden="true"
     />
-    <div class="noise-overlay pointer-events-none absolute inset-0 -z-10 opacity-[0.035] mix-blend-multiply" aria-hidden="true" />
+    <div class="noise-overlay pointer-events-none absolute inset-0 -z-10 opacity-[0.035]" aria-hidden="true" />
 
     <div
       class="relative z-10 grid w-full max-w-[1000px] overflow-hidden rounded-[34px] border border-black/[0.06] bg-white shadow-[0_50px_110px_-50px_rgba(60,36,10,0.5)] lg:grid-cols-[0.95fr_1.05fr]"
@@ -77,14 +77,14 @@ const handleSubmit = async () => {
       <!-- Panel kiri -->
       <div class="relative hidden overflow-hidden bg-ink p-10 text-white lg:flex lg:flex-col">
         <div
-          class="pointer-events-none absolute -right-20 -top-20 h-80 w-80 rounded-full bg-brand/30 blur-[90px]"
+          class="pointer-events-none absolute -right-20 -top-20 h-80 w-80 rounded-full glow-fade text-brand/30"
           aria-hidden="true"
         />
         <div
-          class="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-brand/15 blur-[90px]"
+          class="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full glow-fade text-brand/15"
           aria-hidden="true"
         />
-        <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-soft-light" aria-hidden="true" />
+        <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.06]" aria-hidden="true" />
 
         <div class="relative">
           <NuxtLink to="/" class="inline-flex items-baseline gap-0.5 font-display text-[30px] font-extrabold leading-none tracking-[-0.055em] text-white">

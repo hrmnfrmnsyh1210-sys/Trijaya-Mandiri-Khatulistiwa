@@ -123,7 +123,7 @@ useReveal(sectionRef)
           aria-hidden="true"
         />
         <div
-          class="pointer-events-none absolute -bottom-32 -left-24 h-[380px] w-[380px] rounded-full bg-[#c43c00]/35 blur-[90px]"
+          class="pointer-events-none absolute -bottom-32 -left-24 h-[380px] w-[380px] rounded-full glow-fade text-[#c43c00]/35"
           aria-hidden="true"
         />
         <svg
@@ -144,7 +144,7 @@ useReveal(sectionRef)
           <circle cx="360" cy="288" r="8" fill="#FFFFFF" fill-opacity="0.3" />
           <circle cx="895" cy="355" r="8" fill="#FFFFFF" fill-opacity="0.25" />
         </svg>
-        <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-soft-light" aria-hidden="true" />
+        <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.06]" aria-hidden="true" />
 
         <div class="relative z-10 grid items-center gap-10 lg:grid-cols-[1.06fr_0.94fr] lg:gap-14">
           <!-- Left: CTA copy -->

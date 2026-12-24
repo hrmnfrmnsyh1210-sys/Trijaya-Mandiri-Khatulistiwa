@@ -15,22 +15,31 @@ const navLinks = [
   { label: 'Kontak', href: '#kontak', id: 'kontak' },
 ]
 
+// Handler scroll di-throttle lewat rAF dan elemen section di-cache,
+// supaya tidak ada layout thrashing (getBoundingClientRect berulang)
+// di setiap event scroll.
+let sections: { id: string; el: HTMLElement }[] = []
+let scrollRaf = 0
+
 const handleScroll = () => {
-  isScrolled.value = window.scrollY > 16
+  if (scrollRaf) return
+  scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = 0
+    isScrolled.value = window.scrollY > 16
 
-  let current = navLinks[0].id
-  for (const link of navLinks) {
-    const el = document.getElementById(link.id)
-    if (el && el.getBoundingClientRect().top <= 170) {
-      current = link.id
+    let current = navLinks[0].id
+    for (const section of sections) {
+      if (section.el.getBoundingClientRect().top <= 170) {
+        current = section.id
+      }
     }
-  }
 
-  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8) {
-    current = navLinks[navLinks.length - 1].id
-  }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8) {
+      current = navLinks[navLinks.length - 1].id
+    }
 
-  activeSection.value = current
+    activeSection.value = current
+  })
 }
 
 const handleKeydown = (event: KeyboardEvent) => {
@@ -38,12 +47,17 @@ const handleKeydown = (event: KeyboardEvent) => {
 }
 
 onMounted(() => {
+  sections = navLinks.flatMap((link) => {
+    const el = document.getElementById(link.id)
+    return el ? [{ id: link.id, el }] : []
+  })
   handleScroll()
   window.addEventListener('scroll', handleScroll, { passive: true })
   window.addEventListener('keydown', handleKeydown)
 })
 
 onUnmounted(() => {
+  if (scrollRaf) cancelAnimationFrame(scrollRaf)
   window.removeEventListener('scroll', handleScroll)
   window.removeEventListener('keydown', handleKeydown)
 })
@@ -54,7 +68,7 @@ onUnmounted(() => {
     <div class="mx-auto max-w-[1340px]">
       <!-- Floating white pill -->
       <div
-        class="flex items-center justify-between gap-3 rounded-full border border-black/[0.06] bg-white/92 py-2 pl-5 pr-2 backdrop-blur-xl transition-shadow duration-300 sm:pl-6 sm:pr-2.5"
+        class="flex items-center justify-between gap-3 rounded-full border border-black/[0.06] bg-white/95 py-2 pl-5 pr-2 transition-shadow duration-300 lg:bg-white/92 lg:backdrop-blur-xl sm:pl-6 sm:pr-2.5"
         :class="
           isScrolled
             ? 'shadow-[0_20px_48px_-20px_rgba(52,32,10,0.32)]'

@@ -23,11 +23,11 @@ useReveal(sectionRef)
   >
     <!-- Soft warm glow -->
     <div
-      class="pointer-events-none absolute -left-32 top-24 h-96 w-96 rounded-full bg-white/70 blur-[110px]"
+      class="pointer-events-none absolute -left-32 top-24 h-96 w-96 rounded-full glow-fade text-white/70"
       aria-hidden="true"
     />
     <div
-      class="pointer-events-none absolute -right-24 bottom-10 h-96 w-96 rounded-full bg-brand/[0.07] blur-[110px]"
+      class="pointer-events-none absolute -right-24 bottom-10 h-96 w-96 rounded-full glow-fade text-brand/[0.07]"
       aria-hidden="true"
     />
 
@@ -95,7 +95,7 @@ useReveal(sectionRef)
           </svg>
           <div
             v-else
-            class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-brand-soft opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
+            class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full glow-fade text-brand-soft opacity-0 transition-opacity duration-500 group-hover:opacity-100"
             aria-hidden="true"
           />
 

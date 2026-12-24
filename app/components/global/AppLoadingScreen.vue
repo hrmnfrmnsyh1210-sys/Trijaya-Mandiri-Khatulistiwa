@@ -4,8 +4,8 @@ const appReady = useState('app-ready', () => false)
 
 // Durasi tampil minimal agar animasi truk sempat terlihat, lalu menunggu
 // seluruh aset halaman selesai dimuat sebelum layar ditutup.
-const MIN_SHOW_MS = 2200
-const MAX_WAIT_MS = 8000
+const MIN_SHOW_MS = 1100
+const MAX_WAIT_MS = 3500
 const FADE_MS = 650
 
 const isVisible = ref(true)
@@ -53,7 +53,10 @@ const handleReducedMotionLoad = () => {
 const tick = (now: number) => {
   const timeRatio = Math.min(1, (now - startedAt) / MIN_SHOW_MS)
   const eased = 1 - Math.pow(1 - timeRatio, 2.4)
-  progress.value = Math.max(progress.value, Math.min(90, 6 + 84 * eased))
+  const nextProgress = Math.max(progress.value, Math.min(90, 6 + 84 * eased))
+  if (Math.round(nextProgress) !== Math.round(progress.value)) {
+    progress.value = nextProgress
+  }
 
   if (pageLoaded && timeRatio >= 1) {
     finish()
@@ -68,9 +71,11 @@ onMounted(() => {
   startedAt = performance.now()
   setScrollLocked(true)
 
-  // Video hanya diputar bila pengguna tidak meminta gerakan dikurangi;
-  // selain itu poster statis truk yang ditampilkan.
-  if (!reducedMotion) {
+  // Video hanya diputar di desktop: di perangkat sentuh poster statis
+  // saja yang dipakai agar tidak ada decode video yang merebut bandwidth
+  // dan CPU dari pemuatan halaman.
+  const isTouchDevice = window.matchMedia('(pointer: coarse)').matches
+  if (!reducedMotion && !isTouchDevice) {
     videoRef.value?.play().catch(() => {})
   }
 
@@ -126,7 +131,7 @@ onBeforeUnmount(() => {
       class="dotted-grid pointer-events-none absolute inset-0 opacity-40 [mask-image:radial-gradient(78%_68%_at_50%_44%,black_18%,transparent_100%)]"
       aria-hidden="true"
     />
-    <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.035] mix-blend-multiply" aria-hidden="true" />
+    <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.035]" aria-hidden="true" />
 
     <div class="relative flex h-full flex-col">
       <!-- Top bar -->
@@ -137,7 +142,7 @@ onBeforeUnmount(() => {
           trijaya<span class="text-brand">.</span>
         </span>
         <span
-          class="inline-flex items-center gap-2 rounded-full border border-black/[0.06] bg-white/70 px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-ink-soft backdrop-blur-sm sm:px-4 sm:text-[10.5px]"
+          class="inline-flex items-center gap-2 rounded-full border border-black/[0.06] bg-white/70 px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-ink-soft sm:px-4 sm:text-[10.5px]"
         >
           <span class="relative flex h-1.5 w-1.5">
             <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-70" />
@@ -152,13 +157,13 @@ onBeforeUnmount(() => {
         <div class="relative w-full max-w-[min(34rem,66vh)]">
           <video
             ref="videoRef"
-            class="loading-truck h-auto w-full select-none mix-blend-multiply"
+            class="loading-truck h-auto w-full select-none"
             src="/aset-loading.mp4"
             poster="/images/loading-truck-poster.png"
             muted
             loop
             playsinline
-            preload="auto"
+            preload="metadata"
             disablepictureinpicture
             aria-hidden="true"
             tabindex="-1"

@@ -12,6 +12,11 @@ export function useLenis() {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReducedMotion) return
 
+    // Di perangkat sentuh / layar kecil, Lenis dimatikan: biarkan scroll
+    // native yang jauh lebih ringan dan tidak berebut frame dengan GSAP.
+    const isTouchDevice = window.matchMedia('(pointer: coarse)').matches
+    if (isTouchDevice || window.innerWidth < 1024) return
+
     gsap.registerPlugin(ScrollTrigger)
 
     lenisInstance = new Lenis({
