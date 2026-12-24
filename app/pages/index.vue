@@ -54,6 +54,8 @@ const localBusiness: Record<string, unknown> = {
   '@id': `${canonicalUrl}#localbusiness`,
   name: settings.value.companyName,
   alternateName: 'Trijaya Mandiri',
+  disambiguatingDescription:
+    'PT Trijaya Mandiri Khatulistiwa adalah perusahaan logistik dan jasa pengiriman barang yang berbasis di Pontianak, Kalimantan Barat — bukan bisnis percetakan.',
   description: pageDescription,
   url: canonicalUrl,
   logo: `${siteOrigin}/images/logo-tjmk.png`,

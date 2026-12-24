@@ -8,6 +8,7 @@ const navLinks = [
   { label: 'Layanan', href: '#layanan' },
   { label: 'Proses', href: '#proses' },
   { label: 'Keunggulan', href: '#keunggulan' },
+  { label: 'Tim Kami', href: '/tim' },
   { label: 'Kontak', href: '#kontak' },
 ]
 
