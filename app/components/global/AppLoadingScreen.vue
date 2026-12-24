@@ -157,7 +157,7 @@ onBeforeUnmount(() => {
         <div class="relative w-full max-w-[min(34rem,66vh)]">
           <video
             ref="videoRef"
-            class="loading-truck h-auto w-full select-none"
+            class="loading-truck h-auto w-full select-none mix-blend-multiply"
             src="/aset-loading.mp4"
             poster="/images/loading-truck-poster.png"
             muted
