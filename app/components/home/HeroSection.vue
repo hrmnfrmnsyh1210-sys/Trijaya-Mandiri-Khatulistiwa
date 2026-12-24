@@ -69,7 +69,7 @@ onUnmounted(() => {
   >
     <!-- Warm ambient backdrop -->
     <div
-      class="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(115%_95%_at_82%_42%,#ffe2ca_0%,rgba(255,239,226,0.72)_28%,rgba(244,240,233,0)_60%)]"
+      class="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(115%_95%_at_82%_42%,#d3edda_0%,rgba(226,243,232,0.72)_28%,rgba(241,245,240,0)_60%)]"
       aria-hidden="true"
     />
     <div
@@ -179,7 +179,7 @@ onUnmounted(() => {
                 </div>
                 <button
                   type="submit"
-                  class="group ml-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-[0_14px_28px_-12px_rgba(255,107,26,0.95)] transition-all duration-300 hover:scale-105 hover:bg-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:h-[50px] sm:w-[50px] xl:h-11 xl:w-11"
+                  class="group ml-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-[0_14px_28px_-12px_rgba(0,148,68,0.95)] transition-all duration-300 hover:scale-105 hover:bg-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:h-[50px] sm:w-[50px] xl:h-11 xl:w-11"
                   aria-label="Minta penawaran pengiriman"
                 >
                   <ArrowRight
@@ -218,7 +218,7 @@ onUnmounted(() => {
         >
           <!-- Warm halo behind the artwork -->
           <div
-            class="pointer-events-none absolute left-1/2 top-1/2 -z-20 h-[84%] w-[84%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,107,26,0.26)_0%,rgba(255,170,110,0.15)_45%,rgba(255,255,255,0)_72%)]"
+            class="pointer-events-none absolute left-1/2 top-1/2 -z-20 h-[84%] w-[84%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(0,148,68,0.26)_0%,rgba(45,184,102,0.15)_45%,rgba(255,255,255,0)_72%)]"
             aria-hidden="true"
           />
           <!-- Slowly rotating dashed orbit -->
@@ -229,8 +229,8 @@ onUnmounted(() => {
             aria-hidden="true"
           >
             <circle cx="300" cy="300" r="286" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 13" />
-            <circle cx="300" cy="14" r="5.5" fill="#FF6B1A" />
-            <circle cx="548" cy="452" r="4" fill="#171511" fill-opacity="0.22" />
+            <circle cx="300" cy="14" r="5.5" fill="#009444" />
+            <circle cx="548" cy="452" r="4" fill="#0f1f16" fill-opacity="0.22" />
           </svg>
 
           <img

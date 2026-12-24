@@ -5,10 +5,10 @@ import { KALBAR_MAP } from '~/data/kalbarMap'
 const { settings, advantages: advantageList, buildWhatsappLink } = useSettings()
 
 // Aksen peta 3D: siluet Kalimantan Barat ditumpuk vertikal untuk membentuk
-// dinding ekstrusi (gelap di bawah, menyala oranye di atas).
+// dinding ekstrusi (gelap di bawah, menyala hijau di atas).
 const MAP_DEPTH = 16
-const MAP_SIDE_TOP = '#ff7a2e'
-const MAP_SIDE_BOTTOM = '#5c2308'
+const MAP_SIDE_TOP = '#25b45e'
+const MAP_SIDE_BOTTOM = '#004225'
 
 const mixHex = (from: string, to: string, t: number) => {
   const a = from.match(/\w\w/g)!.map((h) => parseInt(h, 16))
@@ -93,7 +93,7 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
             v-for="item in advantages"
             :key="item.id"
             data-reveal
-            class="group relative flex min-h-0 flex-col overflow-hidden rounded-[28px] border border-black/[0.06] bg-white p-6 shadow-[0_18px_45px_-38px_rgba(60,36,10,0.4)] transition-all duration-300 hover:-translate-y-1.5 hover:border-brand/25 hover:shadow-[0_28px_60px_-34px_rgba(60,36,10,0.38)] sm:min-h-[225px] sm:p-7 lg:min-h-[238px]"
+            class="group relative flex min-h-0 flex-col overflow-hidden rounded-[28px] border border-black/[0.06] bg-white p-6 shadow-[0_18px_45px_-38px_rgba(0,55,28,0.4)] transition-all duration-300 hover:-translate-y-1.5 hover:border-brand/25 hover:shadow-[0_28px_60px_-34px_rgba(0,55,28,0.38)] sm:min-h-[225px] sm:p-7 lg:min-h-[238px]"
           >
             <div
               class="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full glow-fade text-brand-soft opacity-0 transition-opacity duration-500 group-hover:opacity-100"
@@ -124,7 +124,7 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
         <!-- Coverage / route card -->
         <aside
           data-reveal
-          class="relative flex flex-col overflow-hidden rounded-[32px] bg-ink p-6 text-white shadow-[0_36px_80px_-42px_rgba(23,21,17,0.85)] sm:p-8 lg:min-h-[496px]"
+          class="relative flex flex-col overflow-hidden rounded-[32px] bg-ink p-6 text-white shadow-[0_36px_80px_-42px_rgba(15,31,22,0.85)] sm:p-8 lg:min-h-[496px]"
         >
           <div
             class="pointer-events-none absolute -right-24 -top-20 h-72 w-72 rounded-full glow-fade text-brand/25"
@@ -165,19 +165,19 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
                   <use href="#kb-land" />
                 </clipPath>
                 <linearGradient id="kb-top" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#4a3a2c" />
-                  <stop offset="0.45" stop-color="#2c2620" />
-                  <stop offset="1" stop-color="#1b1916" />
+                  <stop offset="0" stop-color="#2b4a38" />
+                  <stop offset="0.45" stop-color="#1b3527" />
+                  <stop offset="1" stop-color="#0f1f16" />
                 </linearGradient>
                 <linearGradient id="kb-rim" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#ffb27d" />
-                  <stop offset="0.5" stop-color="#ff7a2e" />
-                  <stop offset="1" stop-color="#ff6b1a" />
+                  <stop offset="0" stop-color="#7fe0a8" />
+                  <stop offset="0.5" stop-color="#2db866" />
+                  <stop offset="1" stop-color="#009444" />
                 </linearGradient>
                 <radialGradient id="kb-glow" cx="0.5" cy="0.5" r="0.5">
-                  <stop offset="0" stop-color="#ff6b1a" stop-opacity="0.26" />
-                  <stop offset="0.55" stop-color="#ff6b1a" stop-opacity="0.08" />
-                  <stop offset="1" stop-color="#ff6b1a" stop-opacity="0" />
+                  <stop offset="0" stop-color="#009444" stop-opacity="0.26" />
+                  <stop offset="0.55" stop-color="#009444" stop-opacity="0.08" />
+                  <stop offset="1" stop-color="#009444" stop-opacity="0" />
                 </radialGradient>
                 <radialGradient id="kb-shadow" cx="0.5" cy="0.5" r="0.5">
                   <stop offset="0" stop-color="#000000" stop-opacity="0.62" />
@@ -216,7 +216,7 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
                 <!-- Map details clipped to land -->
                 <g clip-path="url(#kb-clip)">
                   <rect x="20" y="10" width="380" height="220" fill="url(#kb-dots)" />
-                  <g stroke="#ffb27d" stroke-opacity="0.26" stroke-width="0.7" stroke-linejoin="round">
+                  <g stroke="#7fe0a8" stroke-opacity="0.26" stroke-width="0.7" stroke-linejoin="round">
                     <path v-for="(d, index) in map.districtPaths" :key="index" :d="d" />
                   </g>
                   <path
@@ -238,7 +238,7 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
               <!-- Route -->
               <path
                 :d="map.routePath"
-                stroke="#ff6b1a"
+                stroke="#009444"
                 stroke-opacity="0.45"
                 stroke-width="6"
                 stroke-linecap="round"
@@ -247,7 +247,7 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
               <path
                 class="route-dash"
                 :d="map.routePath"
-                stroke="#ff8d4c"
+                stroke="#2db866"
                 stroke-width="2.4"
                 stroke-linecap="round"
                 stroke-dasharray="0.5 8"
@@ -255,7 +255,7 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
 
               <!-- Waypoints -->
               <g v-for="(point, index) in map.waypoints" :key="`wp-${index}`">
-                <circle :cx="point.x" :cy="point.y" r="4.4" fill="#1b1916" stroke="#ff8d4c" stroke-width="2.2" />
+                <circle :cx="point.x" :cy="point.y" r="4.4" fill="#0f1f16" stroke="#2db866" stroke-width="2.2" />
                 <circle :cx="point.x" :cy="point.y" r="1.7" fill="#ffffff" />
               </g>
 
@@ -266,22 +266,22 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
                   :cx="map.origin.x"
                   :cy="map.origin.y"
                   r="15"
-                  fill="#ff6b1a"
+                  fill="#009444"
                   fill-opacity="0.16"
-                  stroke="#ff6b1a"
+                  stroke="#009444"
                   stroke-width="1.2"
                 />
                 <circle
                   :cx="map.origin.x"
                   :cy="map.origin.y"
                   r="16"
-                  fill="#ff6b1a"
+                  fill="#009444"
                   fill-opacity="0.14"
-                  stroke="#ff6b1a"
+                  stroke="#009444"
                   stroke-opacity="0.5"
                   stroke-width="1.2"
                 />
-                <circle :cx="map.origin.x" :cy="map.origin.y" r="7" fill="#ff6b1a" stroke="#1b1916" stroke-width="2" />
+                <circle :cx="map.origin.x" :cy="map.origin.y" r="7" fill="#009444" stroke="#0f1f16" stroke-width="2" />
                 <circle :cx="map.origin.x" :cy="map.origin.y" r="2.6" fill="#ffffff" />
                 <rect
                   :x="map.origin.x - 48"
@@ -310,13 +310,13 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
 
               <!-- Destination -->
               <g>
-                <circle class="kb-ping kb-ping--late" :cx="map.destination.x" :cy="map.destination.y" r="18" fill="#ff6b1a" fill-opacity="0.2" />
-                <circle :cx="map.destination.x" :cy="map.destination.y" r="19" fill="#ff6b1a" fill-opacity="0.18" />
+                <circle class="kb-ping kb-ping--late" :cx="map.destination.x" :cy="map.destination.y" r="18" fill="#009444" fill-opacity="0.2" />
+                <circle :cx="map.destination.x" :cy="map.destination.y" r="19" fill="#009444" fill-opacity="0.18" />
                 <circle
                   :cx="map.destination.x"
                   :cy="map.destination.y"
                   r="10"
-                  fill="#ff6b1a"
+                  fill="#009444"
                   stroke="#ffffff"
                   stroke-width="2.4"
                 />
@@ -327,7 +327,7 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
                   width="84"
                   height="26"
                   rx="13"
-                  fill="#ff6b1a"
+                  fill="#009444"
                 />
                 <text
                   :x="map.destination.x"
@@ -346,7 +346,7 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
               <g opacity="0.62">
                 <circle cx="42" cy="44" r="22" stroke="#ffffff" stroke-opacity="0.16" />
                 <path d="M 42 27 L 47 44 L 42 61 L 37 44 Z" fill="#ffffff" fill-opacity="0.34" />
-                <circle cx="42" cy="44" r="2.8" fill="#FF6B1A" />
+                <circle cx="42" cy="44" r="2.8" fill="#009444" />
               </g>
             </svg>
           </div>

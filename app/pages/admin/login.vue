@@ -58,7 +58,7 @@ const handleSubmit = async () => {
   <div class="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10 sm:px-6">
     <!-- Backdrop -->
     <div
-      class="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(115%_95%_at_82%_18%,#ffe2ca_0%,rgba(255,239,226,0.7)_30%,rgba(244,240,233,0)_62%)]"
+      class="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(115%_95%_at_82%_18%,#d3edda_0%,rgba(226,243,232,0.7)_30%,rgba(241,245,240,0)_62%)]"
       aria-hidden="true"
     />
     <div
@@ -72,7 +72,7 @@ const handleSubmit = async () => {
     <div class="noise-overlay pointer-events-none absolute inset-0 -z-10 opacity-[0.035]" aria-hidden="true" />
 
     <div
-      class="relative z-10 grid w-full max-w-[1000px] overflow-hidden rounded-[34px] border border-black/[0.06] bg-white shadow-[0_50px_110px_-50px_rgba(60,36,10,0.5)] lg:grid-cols-[0.95fr_1.05fr]"
+      class="relative z-10 grid w-full max-w-[1000px] overflow-hidden rounded-[34px] border border-black/[0.06] bg-white shadow-[0_50px_110px_-50px_rgba(0,55,28,0.5)] lg:grid-cols-[0.95fr_1.05fr]"
     >
       <!-- Panel kiri -->
       <div class="relative hidden overflow-hidden bg-ink p-10 text-white lg:flex lg:flex-col">

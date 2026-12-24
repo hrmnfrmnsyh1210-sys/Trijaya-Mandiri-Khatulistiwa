@@ -77,8 +77,8 @@ useReveal(sectionRef)
           class="group relative flex min-h-0 flex-col overflow-hidden rounded-[30px] p-6 transition-all duration-300 hover:-translate-y-1.5 sm:min-h-[340px] sm:p-7 xl:min-h-[350px]"
           :class="
             service.featured
-              ? 'bg-brand text-white shadow-[0_30px_65px_-32px_rgba(230,83,6,0.85)]'
-              : 'border border-black/[0.06] bg-white text-ink shadow-[0_18px_45px_-35px_rgba(60,36,10,0.35)] hover:border-brand/25 hover:shadow-[0_28px_60px_-32px_rgba(60,36,10,0.38)]'
+              ? 'bg-brand text-white shadow-[0_30px_65px_-32px_rgba(0,107,53,0.85)]'
+              : 'border border-black/[0.06] bg-white text-ink shadow-[0_18px_45px_-35px_rgba(0,55,28,0.35)] hover:border-brand/25 hover:shadow-[0_28px_60px_-32px_rgba(0,55,28,0.38)]'
           "
         >
           <!-- Decorative ring on featured card -->

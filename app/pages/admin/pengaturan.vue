@@ -161,7 +161,7 @@ const save = async () => {
             <p class="mt-1.5 text-[11.5px] text-ink-mute">
               Path file di folder <code class="rounded bg-cream px-1 font-semibold text-ink-soft">public</code> (diawali “/”) atau URL lengkap https://.
             </p>
-            <div v-if="form.heroShipUrl" class="mt-3 flex items-center justify-center rounded-2xl border border-black/[0.05] bg-[#fbf9f5] p-3">
+            <div v-if="form.heroShipUrl" class="mt-3 flex items-center justify-center rounded-2xl border border-black/[0.05] bg-[#f7faf7] p-3">
               <img
                 :src="form.heroShipUrl"
                 alt="Pratinjau ilustrasi hero"

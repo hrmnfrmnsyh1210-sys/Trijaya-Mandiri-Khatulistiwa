@@ -178,7 +178,7 @@ useHead({
             class="group flex items-center gap-3 rounded-2xl px-3.5 py-3 text-[13.5px] font-bold transition-all duration-200"
             :class="
               isActive(item)
-                ? 'bg-brand text-white shadow-[0_16px_32px_-16px_rgba(255,107,26,0.9)]'
+                ? 'bg-brand text-white shadow-[0_16px_32px_-16px_rgba(0,148,68,0.9)]'
                 : 'text-white/65 hover:bg-white/[0.07] hover:text-white'
             "
             :aria-current="isActive(item) ? 'page' : undefined"

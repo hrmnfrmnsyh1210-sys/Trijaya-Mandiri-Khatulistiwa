@@ -110,7 +110,7 @@ const startCreate = () => {
       <article
         v-for="item in items"
         :key="item.id"
-        class="admin-card flex flex-col gap-4 p-5 transition-shadow duration-200 hover:shadow-[0_24px_50px_-36px_rgba(60,36,10,0.45)] sm:flex-row sm:items-center sm:p-6"
+        class="admin-card flex flex-col gap-4 p-5 transition-shadow duration-200 hover:shadow-[0_24px_50px_-36px_rgba(0,55,28,0.45)] sm:flex-row sm:items-center sm:p-6"
         :class="!item.isActive ? 'opacity-70' : ''"
       >
         <div class="flex min-w-0 flex-1 items-start gap-4">
@@ -191,11 +191,11 @@ const startCreate = () => {
         </div>
         <div class="flex flex-col justify-end gap-2.5 pb-1">
           <label class="inline-flex cursor-pointer items-center gap-2.5 text-[13px] font-bold text-ink">
-            <input v-model="form.featured" type="checkbox" class="h-4 w-4 accent-[#ff6b1a]" :disabled="saving" />
+            <input v-model="form.featured" type="checkbox" class="h-4 w-4 accent-[#009444]" :disabled="saving" />
             <span>Jadikan kartu unggulan (oranye)</span>
           </label>
           <label class="inline-flex cursor-pointer items-center gap-2.5 text-[13px] font-bold text-ink">
-            <input v-model="form.isActive" type="checkbox" class="h-4 w-4 accent-[#ff6b1a]" :disabled="saving" />
+            <input v-model="form.isActive" type="checkbox" class="h-4 w-4 accent-[#009444]" :disabled="saving" />
             <span>Tampilkan di situs</span>
           </label>
         </div>

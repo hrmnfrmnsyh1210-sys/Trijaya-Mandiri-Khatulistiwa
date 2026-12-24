@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: transparent; font-family: 'Plus Jakarta Sans', Arial, sans-serif; }
+  .card {
+    position: relative;
+    width: 1700px; height: 1100px;
+    overflow: hidden;
+    background: linear-gradient(132deg, #00331c 0%, #00572e 52%, #00873f 118%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #ffffff;
+  }
+  .corner-tl {
+    position: absolute; top: 0; left: 0; width: 640px; height: 330px;
+    background: rgba(255, 255, 255, 0.06);
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+  .corner-br {
+    position: absolute; bottom: 0; right: 0; width: 760px; height: 380px;
+    background: rgba(0, 0, 0, 0.16);
+    clip-path: polygon(100% 100%, 0 100%, 100% 0);
+  }
+  .brandline {
+    position: relative; z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 26px;
+  }
+  .tjm {
+    font-size: 215px;
+    font-weight: 900;
+    font-style: italic;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: #ffffff;
+  }
+  .truck { width: 330px; height: auto; margin-bottom: 16px; }
+  .truck * { stroke-linejoin: round; stroke-linecap: round; }
+  .khatulistiwa {
+    position: relative; z-index: 1;
+    margin-top: 26px;
+    font-size: 74px;
+    font-weight: 800;
+    letter-spacing: 0.34em;
+    text-indent: 0.34em;
+    line-height: 1;
+    color: #ffffff;
+  }
+  .rule {
+    position: relative; z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 40px;
+  }
+  .rule .speed { display: flex; gap: 5px; }
+  .rule .speed i { display: block; width: 26px; height: 7px; border-radius: 4px; background: #37d67a; transform: skewX(-28deg); }
+  .rule .line { width: 420px; height: 5px; border-radius: 3px; background: #37d67a; }
+  .tagline {
+    position: relative; z-index: 1;
+    margin-top: 34px;
+    font-size: 31px;
+    font-weight: 600;
+    letter-spacing: 0.52em;
+    text-indent: 0.52em;
+    color: #9fe8bb;
+  }
+  .footer-strip {
+    position: absolute;
+    left: 0; right: 0; bottom: 56px;
+    z-index: 1;
+    font-size: 25px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .footer-strip .dot { color: #37d67a; font-weight: 800; margin: 0 14px; }
+</style>
+</head>
+<body>
+  <article class="card">
+    <div class="corner-tl"></div>
+    <div class="corner-br"></div>
+
+    <div class="brandline">
+      <span class="tjm">TJM</span>
+      <svg class="truck" viewBox="0 0 340 200" fill="none" stroke="#37d67a" stroke-width="13">
+        <path d="M18 22h168v104H18z" />
+        <path d="M186 52h52l46 44v30h-98" />
+        <path d="M186 126h118" opacity="0" />
+        <circle cx="72" cy="142" r="27" fill="#00572e" />
+        <circle cx="240" cy="142" r="27" fill="#00572e" />
+        <path d="M18 169h282" />
+      </svg>
+    </div>
+
+    <div class="khatulistiwa">KHATULISTIWA</div>
+
+    <div class="rule">
+      <span class="speed"><i></i><i></i><i></i></span>
+      <span class="line"></span>
+    </div>
+    <p class="tagline">LOGISTICS DELIVERY SERVICE</p>
+
+    <p class="footer-strip">+62 823-5754-5318<span class="dot">•</span>trijayamandirikhatulistiwa277@gmail.com<span class="dot">•</span>Pontianak Utara – Kalimantan Barat</p>
+  </article>
+</body>
+</html>

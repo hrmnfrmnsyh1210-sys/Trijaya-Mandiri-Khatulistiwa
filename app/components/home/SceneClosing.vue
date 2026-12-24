@@ -107,11 +107,11 @@ useReveal(sectionRef)
     class="relative scroll-mt-24 overflow-hidden bg-cream pb-16 pt-2 sm:pb-24 lg:pb-28"
   >
     <div class="mx-auto w-full max-w-[1340px] px-3 sm:px-6 lg:px-8">
-      <!-- Orange CTA panel -->
+      <!-- Green CTA panel -->
       <div
         data-reveal
-        class="relative isolate overflow-hidden rounded-[36px] px-5 py-10 text-white shadow-[0_40px_90px_-45px_rgba(196,74,8,0.8)] sm:rounded-[52px] sm:px-10 sm:py-14 lg:px-16 lg:py-16"
-        style="background: radial-gradient(120% 125% at 8% 0%, #ff8b3d 0%, #ff6b1a 42%, #ef5205 100%)"
+        class="relative isolate overflow-hidden rounded-[36px] px-5 py-10 text-white shadow-[0_40px_90px_-45px_rgba(0,66,37,0.8)] sm:rounded-[52px] sm:px-10 sm:py-14 lg:px-16 lg:py-16"
+        style="background: radial-gradient(120% 125% at 8% 0%, #25b45e 0%, #009444 42%, #004225 100%)"
       >
         <!-- Decorative layers -->
         <div
@@ -123,7 +123,7 @@ useReveal(sectionRef)
           aria-hidden="true"
         />
         <div
-          class="pointer-events-none absolute -bottom-32 -left-24 h-[380px] w-[380px] rounded-full glow-fade text-[#c43c00]/35"
+          class="pointer-events-none absolute -bottom-32 -left-24 h-[380px] w-[380px] rounded-full glow-fade text-[#004225]/40"
           aria-hidden="true"
         />
         <svg
@@ -235,7 +235,7 @@ useReveal(sectionRef)
             </div>
 
             <!-- Route box -->
-            <div class="mt-6 rounded-[22px] border border-black/[0.06] bg-[#faf7f2] p-4 sm:p-5">
+            <div class="mt-6 rounded-[22px] border border-black/[0.06] bg-[#f4f8f4] p-4 sm:p-5">
               <div class="flex items-start gap-3.5">
                 <span
                   class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-white"
@@ -324,7 +324,7 @@ useReveal(sectionRef)
                         maxlength="120"
                         required
                         placeholder="Nama Anda"
-                        class="w-full rounded-2xl border border-black/[0.08] bg-[#faf7f2] px-4 py-2.5 text-[13px] font-semibold text-ink outline-none transition placeholder:font-medium placeholder:text-ink-mute/80 focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15"
+                        class="w-full rounded-2xl border border-black/[0.08] bg-[#f4f8f4] px-4 py-2.5 text-[13px] font-semibold text-ink outline-none transition placeholder:font-medium placeholder:text-ink-mute/80 focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15"
                         :disabled="inquirySubmitting"
                       />
                     </div>
@@ -340,7 +340,7 @@ useReveal(sectionRef)
                         maxlength="30"
                         required
                         placeholder="No. WhatsApp (08xx)"
-                        class="w-full rounded-2xl border border-black/[0.08] bg-[#faf7f2] px-4 py-2.5 text-[13px] font-semibold text-ink outline-none transition placeholder:font-medium placeholder:text-ink-mute/80 focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15"
+                        class="w-full rounded-2xl border border-black/[0.08] bg-[#f4f8f4] px-4 py-2.5 text-[13px] font-semibold text-ink outline-none transition placeholder:font-medium placeholder:text-ink-mute/80 focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15"
                         :disabled="inquirySubmitting"
                       />
                     </div>
@@ -354,7 +354,7 @@ useReveal(sectionRef)
                       name="note"
                       maxlength="1000"
                       placeholder="Jenis barang / catatan (opsional)"
-                      class="w-full resize-none rounded-2xl border border-black/[0.08] bg-[#faf7f2] px-4 py-2.5 text-[13px] font-semibold text-ink outline-none transition placeholder:font-medium placeholder:text-ink-mute/80 focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15"
+                      class="w-full resize-none rounded-2xl border border-black/[0.08] bg-[#f4f8f4] px-4 py-2.5 text-[13px] font-semibold text-ink outline-none transition placeholder:font-medium placeholder:text-ink-mute/80 focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15"
                       :disabled="inquirySubmitting"
                     />
                   </div>
@@ -373,7 +373,7 @@ useReveal(sectionRef)
                   </p>
                   <button
                     type="submit"
-                    class="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand px-5 text-[13px] font-extrabold text-white shadow-[0_16px_30px_-16px_rgba(255,107,26,0.95)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-ink disabled:cursor-not-allowed disabled:opacity-60"
+                    class="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand px-5 text-[13px] font-extrabold text-white shadow-[0_16px_30px_-16px_rgba(0,148,68,0.95)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-ink disabled:cursor-not-allowed disabled:opacity-60"
                     :disabled="inquirySubmitting"
                   >
                     <Send class="h-4 w-4" :stroke-width="2.2" />

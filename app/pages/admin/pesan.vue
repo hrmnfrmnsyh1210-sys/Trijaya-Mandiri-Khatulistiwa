@@ -156,7 +156,7 @@ const replyLink = (item: Inquiry) => {
           class="inline-flex h-10 items-center gap-2 rounded-full px-4 text-[12.5px] font-extrabold transition-all duration-200"
           :class="
             filter === tab.value
-              ? 'bg-ink text-white shadow-[0_14px_28px_-16px_rgba(23,21,17,0.8)]'
+              ? 'bg-ink text-white shadow-[0_14px_28px_-16px_rgba(15,31,22,0.8)]'
               : 'border border-black/[0.07] bg-white text-ink-soft hover:border-brand/30 hover:text-ink'
           "
           @click="filter = tab.value"
@@ -164,7 +164,7 @@ const replyLink = (item: Inquiry) => {
           <span>{{ tab.label }}</span>
           <span
             class="inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10.5px] font-extrabold"
-            :class="filter === tab.value ? 'bg-brand text-white' : 'bg-[#f4efe8] text-ink-soft'"
+            :class="filter === tab.value ? 'bg-brand text-white' : 'bg-[#e9f1ea] text-ink-soft'"
           >
             {{ tab.count }}
           </span>
@@ -239,7 +239,7 @@ const replyLink = (item: Inquiry) => {
               </div>
             </div>
 
-            <div class="grid gap-3 rounded-2xl bg-[#fbf9f5] p-4 text-[13px] sm:grid-cols-2">
+            <div class="grid gap-3 rounded-2xl bg-[#f7faf7] p-4 text-[13px] sm:grid-cols-2">
               <div>
                 <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-ink-mute">WhatsApp</p>
                 <p class="mt-1 font-bold text-ink">{{ item.phone }}</p>

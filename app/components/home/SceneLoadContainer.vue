@@ -84,7 +84,7 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
           class="relative mx-auto mt-1 w-full max-w-[300px] sm:max-w-[420px] lg:mt-0 lg:justify-self-end xl:max-w-[520px]"
         >
           <div
-            class="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[72%] w-[72%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,107,26,0.34)_0%,rgba(255,107,26,0.12)_48%,rgba(255,107,26,0)_74%)]"
+            class="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[72%] w-[72%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(0,148,68,0.34)_0%,rgba(0,148,68,0.12)_48%,rgba(0,148,68,0)_74%)]"
             aria-hidden="true"
           />
           <img
@@ -108,7 +108,7 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
           class="group relative flex min-h-0 flex-col overflow-hidden rounded-[28px] border p-6 transition-all duration-300 hover:-translate-y-1.5 sm:p-7 md:min-h-[255px] xl:min-h-[285px]"
           :class="
             step.featured
-              ? 'border-brand bg-brand text-ink shadow-[0_32px_70px_-34px_rgba(255,107,26,0.75)]'
+              ? 'border-brand bg-brand text-ink shadow-[0_32px_70px_-34px_rgba(0,148,68,0.75)]'
               : 'border-white/10 bg-white/[0.045] hover:border-white/20 hover:bg-white/[0.075]'
           "
         >

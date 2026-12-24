@@ -631,7 +631,7 @@ const save = async () => {
             <div
               v-for="(item, index) in form.items"
               :key="index"
-              class="rounded-2xl border border-black/[0.07] bg-[#fbf9f5] p-4"
+              class="rounded-2xl border border-black/[0.07] bg-[#f7faf7] p-4"
             >
               <div class="mb-3 flex items-center justify-between gap-2">
                 <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-ink-mute">
@@ -892,7 +892,7 @@ const save = async () => {
           </p>
           <p
             v-else-if="form.status === 'belum_bayar'"
-            class="mt-4 rounded-xl bg-[#fbf9f5] px-3.5 py-2.5 text-[12px] font-semibold text-ink-soft"
+            class="mt-4 rounded-xl bg-[#f7faf7] px-3.5 py-2.5 text-[12px] font-semibold text-ink-soft"
           >
             Belum ada pembayaran yang dicatat.
           </p>

@@ -55,7 +55,7 @@ onUnmounted(() => {
         @click.self="emit('close')"
       >
         <div
-          class="relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[28px] bg-white text-ink shadow-[0_40px_100px_-30px_rgba(23,21,17,0.55)] sm:max-h-[88vh] sm:rounded-[28px]"
+          class="relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[28px] bg-white text-ink shadow-[0_40px_100px_-30px_rgba(15,31,22,0.55)] sm:max-h-[88vh] sm:rounded-[28px]"
           :class="size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-lg'"
         >
           <div class="flex shrink-0 items-start justify-between gap-4 border-b border-black/[0.06] px-6 py-5">
@@ -69,7 +69,7 @@ onUnmounted(() => {
             </div>
             <button
               type="button"
-              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f4efe8] text-ink-soft transition hover:bg-cream-deep hover:text-ink"
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e9f1ea] text-ink-soft transition hover:bg-cream-deep hover:text-ink"
               aria-label="Tutup"
               @click="emit('close')"
             >
@@ -83,7 +83,7 @@ onUnmounted(() => {
 
           <div
             v-if="$slots.footer"
-            class="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-black/[0.06] bg-[#fbf9f5] px-6 py-4"
+            class="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-black/[0.06] bg-[#f7faf7] px-6 py-4"
           >
             <slot name="footer" />
           </div>

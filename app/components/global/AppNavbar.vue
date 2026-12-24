@@ -71,8 +71,8 @@ onUnmounted(() => {
         class="flex items-center justify-between gap-3 rounded-full border border-black/[0.06] bg-white/95 py-2 pl-5 pr-2 transition-shadow duration-300 lg:bg-white/92 lg:backdrop-blur-xl sm:pl-6 sm:pr-2.5"
         :class="
           isScrolled
-            ? 'shadow-[0_20px_48px_-20px_rgba(52,32,10,0.32)]'
-            : 'shadow-[0_14px_38px_-22px_rgba(52,32,10,0.22)]'
+            ? 'shadow-[0_20px_48px_-20px_rgba(0,55,28,0.32)]'
+            : 'shadow-[0_14px_38px_-22px_rgba(0,55,28,0.22)]'
         "
       >
         <!-- Brand -->
@@ -95,8 +95,8 @@ onUnmounted(() => {
             class="rounded-full px-3.5 py-2 text-[13.5px] font-semibold transition-colors duration-200 xl:px-4"
             :class="
               activeSection === link.id
-                ? 'bg-[#f5f1ea] text-ink'
-                : 'text-ink-soft hover:bg-[#f8f5f0] hover:text-ink'
+                ? 'bg-[#e6f0e8] text-ink'
+                : 'text-ink-soft hover:bg-[#f2f7f2] hover:text-ink'
             "
             :aria-current="activeSection === link.id ? 'true' : undefined"
           >
@@ -108,14 +108,14 @@ onUnmounted(() => {
         <div class="flex shrink-0 items-center gap-2">
           <a
             href="#kontak"
-            class="hidden h-11 items-center rounded-full bg-[#f4efe8] px-5 text-[13px] font-bold text-ink transition-colors hover:bg-[#ebe4da] md:inline-flex"
+            class="hidden h-11 items-center rounded-full bg-[#e9f1ea] px-5 text-[13px] font-bold text-ink transition-colors hover:bg-[#dce8dc] md:inline-flex"
           >
             Konsultasi
           </a>
 
           <a
             href="#kontak"
-            class="group hidden h-11 items-center gap-2 rounded-full bg-ink pl-5 pr-2 text-[13px] font-bold text-white shadow-[0_12px_24px_-14px_rgba(23,21,17,0.8)] transition-colors hover:bg-brand sm:inline-flex"
+            class="group hidden h-11 items-center gap-2 rounded-full bg-ink pl-5 pr-2 text-[13px] font-bold text-white shadow-[0_12px_24px_-14px_rgba(15,31,22,0.8)] transition-colors hover:bg-brand sm:inline-flex"
             @click="mobileOpen = false"
           >
             <span>Minta Penawaran</span>
@@ -128,7 +128,7 @@ onUnmounted(() => {
 
           <button
             type="button"
-            class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#f4efe8] text-ink transition-colors hover:bg-[#ebe4da] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand lg:hidden"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#e9f1ea] text-ink transition-colors hover:bg-[#dce8dc] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand lg:hidden"
             :aria-expanded="mobileOpen"
             aria-controls="mobile-navigation"
             :aria-label="mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'"
@@ -152,7 +152,7 @@ onUnmounted(() => {
         <div
           v-if="mobileOpen"
           id="mobile-navigation"
-          class="mt-2 rounded-[28px] border border-black/[0.06] bg-white p-3 shadow-[0_30px_70px_-25px_rgba(52,32,10,0.35)] lg:hidden"
+          class="mt-2 rounded-[28px] border border-black/[0.06] bg-white p-3 shadow-[0_30px_70px_-25px_rgba(0,55,28,0.35)] lg:hidden"
         >
           <nav class="flex flex-col gap-1" aria-label="Navigasi seluler">
             <a
@@ -162,8 +162,8 @@ onUnmounted(() => {
               class="flex items-center justify-between rounded-2xl px-4 py-3 text-[15px] font-bold transition-colors"
               :class="
                 activeSection === link.id
-                  ? 'bg-[#f5f1ea] text-ink'
-                  : 'text-ink-soft hover:bg-[#f8f5f0] hover:text-ink'
+                  ? 'bg-[#e6f0e8] text-ink'
+                  : 'text-ink-soft hover:bg-[#f2f7f2] hover:text-ink'
               "
               @click="mobileOpen = false"
             >
@@ -178,7 +178,7 @@ onUnmounted(() => {
           <div class="mt-2 grid grid-cols-2 gap-2 border-t border-black/[0.06] pt-3">
             <a
               href="#kontak"
-              class="inline-flex h-12 items-center justify-center rounded-full bg-[#f4efe8] px-4 text-[13px] font-bold text-ink"
+              class="inline-flex h-12 items-center justify-center rounded-full bg-[#e9f1ea] px-4 text-[13px] font-bold text-ink"
               @click="mobileOpen = false"
             >
               Konsultasi

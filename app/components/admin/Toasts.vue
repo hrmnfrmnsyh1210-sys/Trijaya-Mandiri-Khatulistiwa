@@ -18,7 +18,7 @@ const { toasts, dismiss } = useAdminToast()
         <div
           v-for="toast in toasts"
           :key="toast.id"
-          class="pointer-events-auto flex max-w-sm items-start gap-3 rounded-2xl px-4 py-3 text-[13px] font-semibold shadow-[0_24px_50px_-20px_rgba(23,21,17,0.5)]"
+          class="pointer-events-auto flex max-w-sm items-start gap-3 rounded-2xl px-4 py-3 text-[13px] font-semibold shadow-[0_24px_50px_-20px_rgba(15,31,22,0.5)]"
           :class="toast.type === 'success' ? 'bg-ink text-white' : 'bg-[#b91c1c] text-white'"
           role="status"
         >

@@ -147,7 +147,7 @@ const consultExternal = computed(() => consultHref.value.startsWith('http'))
           <article
             v-for="member in team"
             :key="member.name"
-            class="relative overflow-hidden rounded-[28px] border border-black/[0.06] bg-white p-7 shadow-[0_18px_45px_-38px_rgba(60,36,10,0.4)] sm:p-8"
+            class="relative overflow-hidden rounded-[28px] border border-black/[0.06] bg-white p-7 shadow-[0_18px_45px_-38px_rgba(0,55,28,0.4)] sm:p-8"
           >
             <div class="flex items-center gap-4">
               <span

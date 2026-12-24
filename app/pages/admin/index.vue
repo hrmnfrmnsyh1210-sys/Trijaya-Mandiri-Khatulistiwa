@@ -186,7 +186,7 @@ const quickLinks = [
           v-for="card in cards"
           :key="card.label"
           :to="card.to"
-          class="admin-card group flex flex-col p-5 transition-all duration-300 hover:-translate-y-1 hover:border-brand/25 hover:shadow-[0_26px_55px_-34px_rgba(60,36,10,0.4)] sm:p-6"
+          class="admin-card group flex flex-col p-5 transition-all duration-300 hover:-translate-y-1 hover:border-brand/25 hover:shadow-[0_26px_55px_-34px_rgba(0,55,28,0.4)] sm:p-6"
         >
           <div class="flex items-start justify-between">
             <span class="flex h-11 w-11 items-center justify-center rounded-2xl" :class="card.iconClass">
@@ -240,7 +240,7 @@ const quickLinks = [
             <li v-for="item in data.recentInquiries" :key="item.id">
               <NuxtLink
                 :to="{ path: '/admin/pesan', query: { id: item.id } }"
-                class="flex items-start gap-4 px-6 py-4 transition-colors hover:bg-[#fbf9f5]"
+                class="flex items-start gap-4 px-6 py-4 transition-colors hover:bg-[#f7faf7]"
               >
                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-[13px] font-extrabold text-brand-dark">
                   {{ (item.name || '?').trim().charAt(0).toUpperCase() }}
@@ -261,7 +261,7 @@ const quickLinks = [
             </li>
           </ul>
 
-          <div class="mt-auto border-t border-black/[0.06] bg-[#fbf9f5] px-6 py-3.5">
+          <div class="mt-auto border-t border-black/[0.06] bg-[#f7faf7] px-6 py-3.5">
             <NuxtLink
               to="/admin/pesan"
               class="inline-flex items-center gap-1.5 text-[12.5px] font-extrabold text-brand transition hover:text-ink"
@@ -281,7 +281,7 @@ const quickLinks = [
                 v-for="link in quickLinks"
                 :key="link.to"
                 :to="link.to"
-                class="group flex items-center gap-3 rounded-2xl border border-black/[0.05] bg-[#fbf9f5] px-4 py-3 transition-all duration-200 hover:border-brand/25 hover:bg-white"
+                class="group flex items-center gap-3 rounded-2xl border border-black/[0.05] bg-[#f7faf7] px-4 py-3 transition-all duration-200 hover:border-brand/25 hover:bg-white"
               >
                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-ink shadow-sm transition-colors group-hover:bg-brand group-hover:text-white">
                   <component :is="link.icon" class="h-4 w-4" :stroke-width="2.2" />
@@ -341,7 +341,7 @@ const quickLinks = [
           <li v-for="item in data.recentDocuments" :key="item.id">
             <NuxtLink
               :to="item.type === 'invoice' ? `/admin/invoice/${item.id}` : `/admin/penawaran/${item.id}`"
-              class="flex items-center gap-4 px-6 py-4 transition-colors hover:bg-[#fbf9f5]"
+              class="flex items-center gap-4 px-6 py-4 transition-colors hover:bg-[#f7faf7]"
             >
               <span
                 class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl"

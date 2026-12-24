@@ -184,7 +184,7 @@ onBeforeUnmount(() => {
   >
     <!-- Backdrop: senada dengan hero -->
     <div
-      class="pointer-events-none absolute inset-0 bg-[radial-gradient(115%_95%_at_82%_36%,#ffe2ca_0%,rgba(255,239,226,0.72)_28%,rgba(244,240,233,0)_62%)]"
+      class="pointer-events-none absolute inset-0 bg-[radial-gradient(115%_95%_at_82%_36%,#d3edda_0%,rgba(226,243,232,0.72)_28%,rgba(241,245,240,0)_62%)]"
       aria-hidden="true"
     />
     <div
