@@ -12,6 +12,9 @@ const isVisible = ref(true)
 const isLeaving = ref(false)
 const progress = ref(0)
 const videoRef = ref<HTMLVideoElement | null>(null)
+// True bila autoplay ditolak browser (webview HP, iPhone Low Power
+// Mode, dsb.): loading screen beralih ke WebP animasi agar tetap hidup.
+const videoBlocked = ref(false)
 
 let startedAt = 0
 let rafId = 0
@@ -23,6 +26,8 @@ let finished = false
 let videoEnabled = false
 let videoPlaying = false
 let videoPlayingAt = 0
+let videoBlockedAt = 0
+let gestureRetryHandler: (() => void) | null = null
 
 const setScrollLocked = (locked: boolean) => {
   document.documentElement.style.overflow = locked ? 'hidden' : ''
@@ -63,7 +68,13 @@ const tick = (now: number) => {
 
   // Tunggu video benar-benar bermain (bukan hanya poster) sebelum
   // loading screen ditutup, agar animasi truk sempat terlihat di HP.
-  if (pageLoaded && timeRatio >= 1 && (!videoEnabled || (videoPlaying && now - videoPlayingAt >= 900))) {
+  // Bila video terblokir dan WebP animasi yang tampil, tunggu sebentar
+  // agar animasinya juga sempat terlihat.
+  const videoDone =
+    !videoEnabled ||
+    (videoPlaying && now - videoPlayingAt >= 900) ||
+    (videoBlocked.value && videoBlockedAt > 0 && now - videoBlockedAt >= 1500)
+  if (pageLoaded && timeRatio >= 1 && videoDone) {
     finish()
     return
   }
@@ -76,24 +87,49 @@ onMounted(() => {
   startedAt = performance.now()
   setScrollLocked(true)
 
-  // Video loading diputar juga di HP (muted + playsinline), kecuali bila
-  // pengguna mengaktifkan penghemat data / koneksi sangat lambat /
-  // reduced-motion — dalam kasus itu poster statis yang ditampilkan.
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
-  const slowConnection = connection?.saveData || connection?.effectiveType === 'slow-2g' || connection?.effectiveType === '2g'
-  if (!reducedMotion && !slowConnection && videoRef.value) {
+  // Video loading selalu diusahakan diputar otomatis di HP maupun
+  // desktop (muted + playsinline), kecuali reduced-motion. Ukuran video
+  // hanya ±255KB, jadi pemblokiran hemat-data tidak lagi dipakai: di
+  // banyak HP fitur itu aktif dan justru membuat video diam.
+  if (!reducedMotion && videoRef.value) {
     videoEnabled = true
-    videoRef.value.addEventListener('playing', () => { videoPlaying = true; videoPlayingAt = performance.now() }, { once: true })
+    const video = videoRef.value
+
+    const tryPlay = () => {
+      if (finished || !video.paused) return
+      video.muted = true
+      video.setAttribute('muted', '')
+      video.setAttribute('playsinline', '')
+      video.play().catch(() => {
+        // Gagal lagi: tampilkan WebP animasi (tidak tunduk pada
+        // kebijakan autoplay video — tetap bergerak di iPhone Low
+        // Power Mode sekalipun), lalu coba lagi saat sentuhan/klik
+        // pertama pengguna (browser HP/webview yang menuntut gestur
+        // biasanya mengizinkan play() setelah itu).
+        videoBlocked.value = true
+        if (!videoBlockedAt) videoBlockedAt = performance.now()
+        if (gestureRetryHandler) {
+          window.addEventListener('pointerdown', gestureRetryHandler, { once: true })
+          window.addEventListener('touchstart', gestureRetryHandler, { once: true, passive: true })
+        }
+      })
+    }
+    gestureRetryHandler = tryPlay
+
+    video.addEventListener('playing', () => {
+      videoPlaying = true
+      videoPlayingAt = performance.now()
+      videoBlocked.value = false
+    }, { once: true })
+    // Percobaan pertama bisa terjadi sebelum data siap; ulangi di canplay.
+    video.addEventListener('canplay', () => {
+      if (video.paused) tryPlay()
+    }, { once: true })
+
     // Atribut `muted` di template tidak selalu menjadi properti `muted`
     // di elemen (bug lama Vue/Safari) sehingga autoplay ditolak. Setel
     // propertinya langsung sebelum memanggil play().
-    videoRef.value.muted = true
-    videoRef.value.playsInline = true
-    videoRef.value.preload = 'auto'
-    videoRef.value.play().catch(() => {
-      // Autoplay tetap ditolak browser: tampilkan poster, jangan ditunggu.
-      videoEnabled = false
-    })
+    tryPlay()
   } else if (videoRef.value) {
     // Atribut autoplay di template dimatikan lagi untuk kasus ini.
     videoRef.value.removeAttribute('autoplay')
@@ -128,6 +164,10 @@ onBeforeUnmount(() => {
   if (maxTimer) clearTimeout(maxTimer)
   window.removeEventListener('load', handleWindowLoad)
   window.removeEventListener('load', handleReducedMotionLoad)
+  if (gestureRetryHandler) {
+    window.removeEventListener('pointerdown', gestureRetryHandler)
+    window.removeEventListener('touchstart', gestureRetryHandler)
+  }
   if (!finished) setScrollLocked(false)
 })
 </script>
@@ -178,6 +218,7 @@ onBeforeUnmount(() => {
           <video
             ref="videoRef"
             class="loading-truck h-auto w-full select-none mix-blend-multiply"
+            :class="{ invisible: videoBlocked }"
             src="/aset-loading.mp4"
             poster="/images/loading-truck-poster.png"
             muted
@@ -188,6 +229,16 @@ onBeforeUnmount(() => {
             disablepictureinpicture
             aria-hidden="true"
             tabindex="-1"
+          />
+          <!-- Pengganti saat autoplay video diblokir browser (mis. iPhone
+               Low Power Mode): animasi WebP tetap berjalan karena bukan
+               elemen video. Dimuat hanya saat dibutuhkan. -->
+          <img
+            v-if="videoBlocked"
+            src="/images/loading-truck-anim.webp"
+            alt=""
+            aria-hidden="true"
+            class="mix-blend-multiply absolute inset-0 h-full w-full select-none object-contain"
           />
         </div>
 
