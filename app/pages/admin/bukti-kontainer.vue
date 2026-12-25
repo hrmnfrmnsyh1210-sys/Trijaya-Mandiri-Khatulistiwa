@@ -33,6 +33,7 @@ definePageMeta({ layout: 'admin', middleware: 'auth' })
 
 const toast = useAdminToast()
 const requestUrl = useRequestURL()
+const runtimeConfig = useRuntimeConfig()
 
 const [jobsRes, vehiclesRes, settingsRes] = await Promise.all([
   useFetch<ProofJobRecord[]>('/api/admin/proofs', { key: 'admin-proofs-page' }),
@@ -60,6 +61,8 @@ const filtered = computed(() => {
 })
 
 const originUrl = computed(() => {
+  const configured = String(runtimeConfig.public.siteUrl || '').trim().replace(/\/+$/, '')
+  if (configured) return configured
   if (import.meta.client) return window.location.origin
   return requestUrl.origin
 })
