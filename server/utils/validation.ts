@@ -10,6 +10,8 @@ import {
   DOCUMENT_TYPES,
   type DocumentType,
 } from '#shared/documents'
+import { EXPENSE_CATEGORIES, normalizePlateNumber } from '#shared/expenses'
+import { PROOF_JOB_STATUSES } from '#shared/proofs'
 
 export const loginSchema = z.object({
   email: z
@@ -339,3 +341,87 @@ export type DocumentInput = z.infer<typeof documentSchema>
 export function isDocumentType(value: unknown): value is DocumentType {
   return typeof value === 'string' && (DOCUMENT_TYPES as readonly string[]).includes(value)
 }
+
+/* ------------------------------------------------------------------ */
+/* Kendaraan & Pengeluaran Kendaraan                                   */
+/* ------------------------------------------------------------------ */
+
+export const vehicleSchema = z.object({
+  plateNumber: z
+    .string({ required_error: 'Nomor polisi wajib diisi' })
+    .transform((value) => normalizePlateNumber(value))
+    .refine((value) => value.length >= 3, 'Nomor polisi minimal 3 karakter')
+    .refine((value) => value.length <= 24, 'Nomor polisi maksimal 24 karakter')
+    .refine((value) => /^[A-Z0-9\-\s]+$/.test(value), 'Nomor polisi hanya boleh berisi huruf, angka, spasi, atau tanda hubung'),
+  name: z
+    .string({ required_error: 'Nama kendaraan wajib diisi' })
+    .trim()
+    .min(2, 'Nama kendaraan minimal 2 karakter')
+    .max(120, 'Nama kendaraan maksimal 120 karakter'),
+  type: z.string().trim().max(60, 'Jenis kendaraan maksimal 60 karakter').optional().default(''),
+  driverName: z.string().trim().max(120, 'Nama sopir maksimal 120 karakter').optional().default(''),
+  notes: z.string().trim().max(1000, 'Catatan maksimal 1000 karakter').optional().default(''),
+  isActive: z.boolean().optional().default(true),
+})
+
+export const vehicleExpenseSchema = z.object({
+  vehicleId: z.coerce
+    .number({ invalid_type_error: 'Pilih kendaraan terlebih dahulu' })
+    .int('Kendaraan tidak valid')
+    .positive('Pilih kendaraan terlebih dahulu'),
+  expenseDate: isoDateRule,
+  category: z.enum(EXPENSE_CATEGORIES, {
+    errorMap: () => ({ message: 'Kategori pengeluaran tidak valid' }),
+  }),
+  amount: z.coerce
+    .number({ invalid_type_error: 'Nominal harus berupa angka' })
+    .finite('Nominal harus berupa angka')
+    .positive('Nominal pengeluaran harus lebih dari 0')
+    .max(999_999_999_999, 'Nominal terlalu besar'),
+  odometer: z
+    .union([z.number(), z.string(), z.null(), z.undefined()])
+    .transform((value) => {
+      if (value === null || value === undefined || value === '') return null
+      const num = Number(value)
+      return Number.isFinite(num) ? num : NaN
+    })
+    .refine((value) => value === null || (Number.isInteger(value) && value >= 0 && value <= 9_999_999), {
+      message: 'Odometer harus berupa bilangan bulat 0 - 9.999.999 km',
+    }),
+  driverName: z.string().trim().max(120, 'Nama sopir maksimal 120 karakter').optional().default(''),
+  vendor: z.string().trim().max(160, 'Nama vendor / bengkel maksimal 160 karakter').optional().default(''),
+  description: z.string().trim().max(300, 'Uraian maksimal 300 karakter').optional().default(''),
+  notes: z.string().trim().max(1000, 'Catatan maksimal 1000 karakter').optional().default(''),
+})
+
+/* ------------------------------------------------------------------ */
+/* Bukti Foto Kontainer (POD)                                          */
+/* ------------------------------------------------------------------ */
+
+export const proofJobSchema = z.object({
+  containerNo: z
+    .string({ required_error: 'Nomor kontainer wajib diisi' })
+    .trim()
+    .toUpperCase()
+    .min(3, 'Nomor kontainer minimal 3 karakter')
+    .max(60, 'Nomor kontainer maksimal 60 karakter'),
+  vehicleId: z
+    .union([z.number(), z.string(), z.null(), z.undefined()])
+    .transform((value) => {
+      if (value === null || value === undefined || value === '') return null
+      const num = Number(value)
+      return Number.isInteger(num) && num > 0 ? num : null
+    }),
+  driverName: z.string().trim().max(120, 'Nama sopir maksimal 120 karakter').optional().default(''),
+  driverPhone: phoneRule.optional().default(''),
+  customerName: z.string().trim().max(190, 'Nama pelanggan maksimal 190 karakter').optional().default(''),
+  origin: z.string().trim().max(160, 'Lokasi asal maksimal 160 karakter').optional().default(''),
+  destination: z.string().trim().max(160, 'Lokasi tujuan maksimal 160 karakter').optional().default(''),
+  notes: z.string().trim().max(1000, 'Catatan maksimal 1000 karakter').optional().default(''),
+})
+
+export const proofJobStatusSchema = z.object({
+  status: z.enum(PROOF_JOB_STATUSES, {
+    errorMap: () => ({ message: 'Status tugas tidak valid' }),
+  }),
+})

@@ -119,4 +119,74 @@ export const DDL_STATEMENTS: string[] = [
     INDEX \`documents_status_idx\` (\`status\`),
     INDEX \`documents_doc_date_idx\` (\`doc_date\`)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+  `CREATE TABLE IF NOT EXISTS \`vehicles\` (
+    \`id\` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    \`plate_number\` VARCHAR(24) NOT NULL,
+    \`name\` VARCHAR(120) NOT NULL,
+    \`type\` VARCHAR(60) NOT NULL DEFAULT '',
+    \`driver_name\` VARCHAR(120) NOT NULL DEFAULT '',
+    \`notes\` TEXT NOT NULL,
+    \`is_active\` BOOLEAN NOT NULL DEFAULT TRUE,
+    \`created_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    \`updated_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY \`vehicles_plate_number_unique\` (\`plate_number\`),
+    INDEX \`vehicles_is_active_idx\` (\`is_active\`)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+  `CREATE TABLE IF NOT EXISTS \`vehicle_expenses\` (
+    \`id\` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    \`vehicle_id\` INT NOT NULL,
+    \`expense_date\` VARCHAR(10) NOT NULL,
+    \`category\` VARCHAR(32) NOT NULL,
+    \`amount\` VARCHAR(24) NOT NULL DEFAULT '0',
+    \`odometer\` INT NULL DEFAULT NULL,
+    \`driver_name\` VARCHAR(120) NOT NULL DEFAULT '',
+    \`vendor\` VARCHAR(160) NOT NULL DEFAULT '',
+    \`description\` VARCHAR(300) NOT NULL DEFAULT '',
+    \`notes\` TEXT NOT NULL,
+    \`created_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    \`updated_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX \`vehicle_expenses_vehicle_id_idx\` (\`vehicle_id\`),
+    INDEX \`vehicle_expenses_expense_date_idx\` (\`expense_date\`),
+    INDEX \`vehicle_expenses_category_idx\` (\`category\`)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+  `CREATE TABLE IF NOT EXISTS \`container_proof_jobs\` (
+    \`id\` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    \`token\` VARCHAR(48) NOT NULL,
+    \`share_token\` VARCHAR(48) NOT NULL,
+    \`container_no\` VARCHAR(60) NOT NULL,
+    \`vehicle_id\` INT NULL DEFAULT NULL,
+    \`driver_name\` VARCHAR(120) NOT NULL DEFAULT '',
+    \`driver_phone\` VARCHAR(40) NOT NULL DEFAULT '',
+    \`customer_name\` VARCHAR(190) NOT NULL DEFAULT '',
+    \`origin\` VARCHAR(160) NOT NULL DEFAULT '',
+    \`destination\` VARCHAR(160) NOT NULL DEFAULT '',
+    \`status\` VARCHAR(24) NOT NULL DEFAULT 'aktif',
+    \`notes\` TEXT NOT NULL,
+    \`created_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    \`updated_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY \`container_proof_jobs_token_unique\` (\`token\`),
+    UNIQUE KEY \`container_proof_jobs_share_token_unique\` (\`share_token\`),
+    INDEX \`container_proof_jobs_status_idx\` (\`status\`),
+    INDEX \`container_proof_jobs_container_no_idx\` (\`container_no\`)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+  `CREATE TABLE IF NOT EXISTS \`container_proof_photos\` (
+    \`id\` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    \`job_id\` INT NOT NULL,
+    \`stage\` VARCHAR(24) NOT NULL,
+    \`storage_key\` VARCHAR(255) NOT NULL,
+    \`mime_type\` VARCHAR(60) NOT NULL DEFAULT 'image/jpeg',
+    \`file_size\` INT NOT NULL DEFAULT 0,
+    \`latitude\` VARCHAR(24) NOT NULL,
+    \`longitude\` VARCHAR(24) NOT NULL,
+    \`accuracy_meters\` INT NOT NULL DEFAULT 0,
+    \`captured_at\` VARCHAR(40) NOT NULL,
+    \`notes\` TEXT NOT NULL,
+    \`created_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX \`container_proof_photos_job_id_idx\` (\`job_id\`),
+    INDEX \`container_proof_photos_stage_idx\` (\`stage\`)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 ]

@@ -7,7 +7,9 @@ useSeoMeta({
 
 import {
   ArrowUpRight,
+  Camera,
   ExternalLink,
+  FileBarChart2,
   FileText,
   Layers,
   LayoutDashboard,
@@ -18,7 +20,9 @@ import {
   ReceiptText,
   Settings,
   Sparkles,
+  Truck,
   Users,
+  Wallet,
   X,
 } from 'lucide-vue-next'
 
@@ -30,14 +34,9 @@ const loggingOut = ref(false)
 
 const navSections = [
   {
-    title: 'Kelola Situs',
+    title: 'Utama',
     items: [
       { label: 'Dashboard', to: '/admin', icon: LayoutDashboard, exact: true },
-      { label: 'Pengaturan Situs', to: '/admin/pengaturan', icon: Settings },
-      { label: 'Layanan', to: '/admin/layanan', icon: Layers },
-      { label: 'Proses Pengiriman', to: '/admin/proses', icon: ListChecks },
-      { label: 'Keunggulan', to: '/admin/keunggulan', icon: Sparkles },
-      { label: 'Pesan Masuk', to: '/admin/pesan', icon: MessageSquareText },
     ],
   },
   {
@@ -45,17 +44,37 @@ const navSections = [
     items: [
       { label: 'Penawaran', to: '/admin/penawaran', icon: FileText },
       { label: 'Invoice', to: '/admin/invoice', icon: ReceiptText },
+      { label: 'Laporan Invoice', to: '/admin/invoice/laporan', icon: FileBarChart2 },
       { label: 'Pelanggan', to: '/admin/pelanggan', icon: Users },
+    ],
+  },
+  {
+    title: 'Operasional & Armada',
+    items: [
+      { label: 'Bukti Kontainer', to: '/admin/bukti-kontainer', icon: Camera },
+      { label: 'Pengeluaran Kendaraan', to: '/admin/pengeluaran', icon: Wallet },
+      { label: 'Armada Kendaraan', to: '/admin/kendaraan', icon: Truck },
+    ],
+  },
+  {
+    title: 'Kelola Situs',
+    items: [
+      { label: 'Pengaturan Situs', to: '/admin/pengaturan', icon: Settings },
+      { label: 'Layanan', to: '/admin/layanan', icon: Layers },
+      { label: 'Proses Pengiriman', to: '/admin/proses', icon: ListChecks },
+      { label: 'Keunggulan', to: '/admin/keunggulan', icon: Sparkles },
+      { label: 'Pesan Masuk', to: '/admin/pesan', icon: MessageSquareText },
     ],
   },
 ]
 
 type NavItem = (typeof navSections)[number]['items'][number]
 
-const isActive = (item: NavItem) =>
-  'exact' in item && item.exact
-    ? route.path === item.to
-    : route.path === item.to || route.path.startsWith(`${item.to}/`)
+const isActive = (item: NavItem) => {
+  if ('exact' in item && item.exact) return route.path === item.to
+  if (item.to === '/admin/invoice' && route.path.startsWith('/admin/invoice/laporan')) return false
+  return route.path === item.to || route.path.startsWith(`${item.to}/`)
+}
 
 const initials = computed(() => {
   const source = user.value?.name || user.value?.email || 'A'

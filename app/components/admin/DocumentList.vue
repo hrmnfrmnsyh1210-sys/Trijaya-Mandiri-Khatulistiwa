@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   ArrowRight,
+  FileBarChart2,
   FilePlus2,
   FileText,
   MessageCircle,
@@ -262,6 +263,10 @@ const confirmDelete = async () => {
   <div>
     <AdminPageHeader :eyebrow="config.eyebrow" :title="config.title" :description="config.description">
       <template #actions>
+        <NuxtLink v-if="isInvoice" to="/admin/invoice/laporan" class="admin-btn admin-btn--soft">
+          <FileBarChart2 class="h-4 w-4" :stroke-width="2.2" />
+          <span>Laporan PDF</span>
+        </NuxtLink>
         <button type="button" class="admin-btn admin-btn--soft" :disabled="pending" @click="refresh()">
           <RefreshCw class="h-4 w-4" :class="pending ? 'animate-spin' : ''" :stroke-width="2.2" />
           <span>Muat ulang</span>
