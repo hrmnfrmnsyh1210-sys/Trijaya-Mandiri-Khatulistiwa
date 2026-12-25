@@ -53,6 +53,10 @@ export default defineNuxtConfig({
         { name: 'author', content: 'PT Trijaya Mandiri Khatulistiwa' },
       ],
       link: [
+        { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
+        { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icon-192.png' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
         { rel: 'preload', as: 'image', type: 'image/png', href: '/images/loading-truck-poster.png' },
         { rel: 'preload', as: 'image', type: 'image/png', href: '/images/hero-trijaya-hub-v2.png' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
