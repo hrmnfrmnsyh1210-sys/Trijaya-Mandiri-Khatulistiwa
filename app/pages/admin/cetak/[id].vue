@@ -55,9 +55,13 @@ const statusPillClass = computed(() => {
 
 const outstanding = computed(() => Math.max((doc.value?.total ?? 0) - (doc.value?.paidAmount ?? 0), 0))
 
+const printPage = () => {
+  if (import.meta.client) window.print()
+}
+
 onMounted(() => {
   if (route.query.auto === '1' && doc.value) {
-    window.setTimeout(() => window.print(), 600)
+    window.setTimeout(printPage, 600)
   }
 })
 </script>
@@ -71,7 +75,7 @@ onMounted(() => {
       </NuxtLink>
       <div class="cetak-toolbar-actions">
         <NuxtLink v-if="doc" :to="editTo" class="cetak-btn-ghost">Edit Dokumen</NuxtLink>
-        <button v-if="doc" type="button" class="cetak-btn" @click="() => window.print()">
+        <button v-if="doc" type="button" class="cetak-btn" @click="printPage">
           <Printer class="h-4 w-4" :stroke-width="2.2" />
           <span>Cetak / Simpan PDF</span>
         </button>

@@ -98,9 +98,13 @@ useHead({
   ),
 })
 
+const printPage = () => {
+  if (import.meta.client) window.print()
+}
+
 onMounted(() => {
   if (route.query.auto === '1' && report.value) {
-    window.setTimeout(() => window.print(), 600)
+    window.setTimeout(printPage, 600)
   }
 })
 </script>
@@ -113,7 +117,7 @@ onMounted(() => {
         <span>Kembali ke Laporan</span>
       </NuxtLink>
       <div class="cetak-toolbar-actions">
-        <button v-if="report" type="button" class="cetak-btn" @click="() => window.print()">
+        <button v-if="report" type="button" class="cetak-btn" @click="printPage">
           <Printer class="h-4 w-4" :stroke-width="2.2" />
           <span>Cetak / Simpan PDF</span>
         </button>
