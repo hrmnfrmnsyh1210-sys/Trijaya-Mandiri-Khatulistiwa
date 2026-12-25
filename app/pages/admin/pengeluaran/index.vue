@@ -2,6 +2,7 @@
 import {
   Calendar,
   Download,
+  FileBarChart2,
   Pencil,
   Plus,
   RefreshCw,
@@ -251,6 +252,10 @@ const categoryPercent = (total: number) => {
       description="Catat dan pantau seluruh biaya operasional armada seperti BBM/solar, servis, oli, ban, tol, dan uang jalan sopir."
     >
       <template #actions>
+        <NuxtLink to="/admin/pengeluaran/laporan" class="admin-btn admin-btn--soft">
+          <FileBarChart2 class="h-4 w-4" :stroke-width="2.2" />
+          <span>Laporan PDF</span>
+        </NuxtLink>
         <NuxtLink to="/admin/kendaraan" class="admin-btn admin-btn--soft">
           <Truck class="h-4 w-4" :stroke-width="2.2" />
           <span>Kelola Armada</span>

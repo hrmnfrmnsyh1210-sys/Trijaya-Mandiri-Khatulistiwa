@@ -53,6 +53,7 @@ const navSections = [
     items: [
       { label: 'Bukti Kontainer', to: '/admin/bukti-kontainer', icon: Camera },
       { label: 'Pengeluaran Kendaraan', to: '/admin/pengeluaran', icon: Wallet },
+      { label: 'Laporan Pengeluaran', to: '/admin/pengeluaran/laporan', icon: FileBarChart2 },
       { label: 'Armada Kendaraan', to: '/admin/kendaraan', icon: Truck },
     ],
   },
@@ -73,6 +74,7 @@ type NavItem = (typeof navSections)[number]['items'][number]
 const isActive = (item: NavItem) => {
   if ('exact' in item && item.exact) return route.path === item.to
   if (item.to === '/admin/invoice' && route.path.startsWith('/admin/invoice/laporan')) return false
+  if (item.to === '/admin/pengeluaran' && route.path.startsWith('/admin/pengeluaran/laporan')) return false
   return route.path === item.to || route.path.startsWith(`${item.to}/`)
 }
 
