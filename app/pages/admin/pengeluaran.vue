@@ -2,7 +2,6 @@
 import {
   Calendar,
   Download,
-  Gauge,
   Pencil,
   Plus,
   RefreshCw,
@@ -15,7 +14,7 @@ import {
   User,
   Wallet,
 } from 'lucide-vue-next'
-import { formatDateId, formatNumberId, formatRupiah, todayIso } from '#shared/documents'
+import { formatDateId, formatRupiah, todayIso } from '#shared/documents'
 import {
   buildExpensesCsv,
   currentMonthIso,
@@ -91,7 +90,6 @@ interface ExpenseForm {
   expenseDate: string
   category: ExpenseCategory
   amount: string
-  odometer: string
   driverName: string
   vendor: string
   description: string
@@ -107,7 +105,6 @@ const emptyForm = (): ExpenseForm => {
     expenseDate: todayIso(),
     category: 'bbm',
     amount: '',
-    odometer: '',
     driverName: matched?.driverName || '',
     vendor: '',
     description: '',
@@ -151,7 +148,6 @@ const openEdit = (item: VehicleExpenseRecord) => {
     expenseDate: item.expenseDate,
     category: item.category,
     amount: String(item.amount),
-    odometer: item.odometer != null ? String(item.odometer) : '',
     driverName: item.driverName,
     vendor: item.vendor,
     description: item.description,
@@ -176,7 +172,6 @@ const save = async () => {
       expenseDate: form.expenseDate,
       category: form.category,
       amount: Number(form.amount),
-      odometer: form.odometer.trim() === '' ? null : Number(form.odometer),
       driverName: form.driverName,
       vendor: form.vendor,
       description: form.description,
@@ -522,12 +517,9 @@ const categoryPercent = (total: number) => {
                 </td>
                 <td class="max-w-[300px] px-5 py-4">
                   <p class="font-bold text-ink">{{ item.description || '—' }}</p>
-                  <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11.5px] text-ink-mute">
-                    <span v-if="item.vendor" class="inline-flex items-center gap-1">
+                  <div v-if="item.vendor" class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11.5px] text-ink-mute">
+                    <span class="inline-flex items-center gap-1">
                       <Store class="h-3 w-3" :stroke-width="2.2" /> {{ item.vendor }}
-                    </span>
-                    <span v-if="item.odometer != null" class="inline-flex items-center gap-1">
-                      <Gauge class="h-3 w-3" :stroke-width="2.2" /> {{ formatNumberId(item.odometer) }} km
                     </span>
                   </div>
                   <p v-if="item.notes" class="mt-1 line-clamp-1 text-[11.5px] text-ink-soft">{{ item.notes }}</p>
@@ -589,9 +581,6 @@ const categoryPercent = (total: number) => {
               </span>
               <span v-if="item.vendor" class="inline-flex items-center gap-1">
                 <Store class="h-3 w-3 text-ink-mute" /> {{ item.vendor }}
-              </span>
-              <span v-if="item.odometer != null" class="inline-flex items-center gap-1">
-                <Gauge class="h-3 w-3 text-ink-mute" /> {{ formatNumberId(item.odometer) }} km
               </span>
             </div>
             <p v-if="item.notes" class="mt-2 rounded-xl bg-cream px-3 py-2 text-[12px] text-ink-soft">{{ item.notes }}</p>
@@ -675,31 +664,17 @@ const categoryPercent = (total: number) => {
             />
           </div>
           <div>
-            <label for="exp-odometer" class="admin-label">Odometer (km)</label>
+            <label for="exp-vendor" class="admin-label">SPBU / Bengkel / Toko</label>
             <input
-              id="exp-odometer"
-              v-model="form.odometer"
-              type="number"
-              min="0"
-              step="1"
+              id="exp-vendor"
+              v-model="form.vendor"
+              type="text"
               class="admin-input"
+              maxlength="160"
               :disabled="saving"
-              placeholder="Opsional, mis: 124500"
+              placeholder="Contoh: SPBU Pertamina / Bengkel Jaya"
             />
           </div>
-        </div>
-
-        <div>
-          <label for="exp-vendor" class="admin-label">SPBU / Bengkel / Toko</label>
-          <input
-            id="exp-vendor"
-            v-model="form.vendor"
-            type="text"
-            class="admin-input"
-            maxlength="160"
-            :disabled="saving"
-            placeholder="Contoh: SPBU Pertamina Jl. Ahmad Yani / Bengkel Jaya"
-          />
         </div>
 
         <div>

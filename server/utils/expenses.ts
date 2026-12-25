@@ -43,7 +43,6 @@ export function mapExpenseRow(
     expenseDate: row.expenseDate,
     category: row.category as ExpenseCategory,
     amount: round2(Number(row.amount) || 0),
-    odometer: row.odometer ?? null,
     driverName: row.driverName,
     vendor: row.vendor,
     description: row.description,

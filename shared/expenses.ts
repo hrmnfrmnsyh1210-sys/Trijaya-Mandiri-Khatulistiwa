@@ -90,7 +90,6 @@ export interface VehicleExpenseRecord {
   expenseDate: string
   category: ExpenseCategory
   amount: number
-  odometer: number | null
   driverName: string
   vendor: string
   description: string
@@ -150,7 +149,6 @@ export function buildExpensesCsv(items: VehicleExpenseRecord[]): string {
     'Kendaraan',
     'Kategori',
     'Nominal',
-    'Odometer (km)',
     'Sopir',
     'Vendor / Bengkel / SPBU',
     'Uraian',
@@ -162,7 +160,6 @@ export function buildExpensesCsv(items: VehicleExpenseRecord[]): string {
     item.vehicleName,
     EXPENSE_CATEGORY_LABELS[item.category] || item.category,
     item.amount,
-    item.odometer ?? '',
     item.driverName,
     item.vendor,
     item.description,

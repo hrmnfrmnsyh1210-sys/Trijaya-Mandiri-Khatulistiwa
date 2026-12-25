@@ -378,16 +378,6 @@ export const vehicleExpenseSchema = z.object({
     .finite('Nominal harus berupa angka')
     .positive('Nominal pengeluaran harus lebih dari 0')
     .max(999_999_999_999, 'Nominal terlalu besar'),
-  odometer: z
-    .union([z.number(), z.string(), z.null(), z.undefined()])
-    .transform((value) => {
-      if (value === null || value === undefined || value === '') return null
-      const num = Number(value)
-      return Number.isFinite(num) ? num : NaN
-    })
-    .refine((value) => value === null || (Number.isInteger(value) && value >= 0 && value <= 9_999_999), {
-      message: 'Odometer harus berupa bilangan bulat 0 - 9.999.999 km',
-    }),
   driverName: z.string().trim().max(120, 'Nama sopir maksimal 120 karakter').optional().default(''),
   vendor: z.string().trim().max(160, 'Nama vendor / bengkel maksimal 160 karakter').optional().default(''),
   description: z.string().trim().max(300, 'Uraian maksimal 300 karakter').optional().default(''),
