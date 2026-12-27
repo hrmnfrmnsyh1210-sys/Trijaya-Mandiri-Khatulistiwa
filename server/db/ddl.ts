@@ -189,4 +189,22 @@ export const DDL_STATEMENTS: string[] = [
     INDEX \`container_proof_photos_job_id_idx\` (\`job_id\`),
     INDEX \`container_proof_photos_stage_idx\` (\`stage\`)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+  `CREATE TABLE IF NOT EXISTS \`driver_loads\` (
+    \`id\` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    \`load_date\` VARCHAR(10) NOT NULL,
+    \`driver_name\` VARCHAR(120) NOT NULL,
+    \`container_size\` VARCHAR(16) NOT NULL,
+    \`destination\` VARCHAR(190) NOT NULL,
+    \`container_no\` VARCHAR(60) NOT NULL DEFAULT '',
+    \`vehicle_id\` INT NULL DEFAULT NULL,
+    \`driver_fee\` VARCHAR(24) NOT NULL DEFAULT '0',
+    \`payment_status\` VARCHAR(24) NOT NULL DEFAULT 'belum_dibayar',
+    \`notes\` TEXT NOT NULL,
+    \`created_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    \`updated_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX \`driver_loads_load_date_idx\` (\`load_date\`),
+    INDEX \`driver_loads_driver_name_idx\` (\`driver_name\`),
+    INDEX \`driver_loads_payment_status_idx\` (\`payment_status\`)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 ]

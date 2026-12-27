@@ -11,6 +11,7 @@ import {
   type DocumentType,
 } from '#shared/documents'
 import { EXPENSE_CATEGORIES, normalizePlateNumber } from '#shared/expenses'
+import { CONTAINER_SIZES, LOAD_PAYMENT_STATUSES } from '#shared/loads'
 import { PROOF_JOB_STATUSES } from '#shared/proofs'
 
 export const loginSchema = z.object({
@@ -414,4 +415,50 @@ export const proofJobStatusSchema = z.object({
   status: z.enum(PROOF_JOB_STATUSES, {
     errorMap: () => ({ message: 'Status tugas tidak valid' }),
   }),
+})
+
+/* ------------------------------------------------------------------ */
+/* Pencatatan Muatan & Slip Gaji Supir                                 */
+/* ------------------------------------------------------------------ */
+
+const nullableVehicleIdSchema = z
+  .union([z.number(), z.string(), z.null(), z.undefined()])
+  .transform((value) => {
+    if (value === null || value === undefined || value === '') return null
+    const num = Number(value)
+    return Number.isInteger(num) && num > 0 ? num : null
+  })
+
+export const driverLoadSchema = z.object({
+  loadDate: isoDateRule,
+  driverName: z
+    .string({ required_error: 'Nama supir wajib diisi' })
+    .trim()
+    .min(1, 'Nama supir wajib diisi')
+    .max(120, 'Nama supir maksimal 120 karakter'),
+  containerSize: z.enum(CONTAINER_SIZES, {
+    errorMap: () => ({ message: 'Pilih ukuran kontainer (20", 40", atau 45")' }),
+  }),
+  destination: z
+    .string({ required_error: 'Tujuan wajib diisi' })
+    .trim()
+    .min(1, 'Tujuan wajib diisi')
+    .max(190, 'Tujuan maksimal 190 karakter'),
+  containerNo: z.string().trim().max(60, 'Nomor kontainer maksimal 60 karakter').optional().default(''),
+  vehicleId: nullableVehicleIdSchema,
+  driverFee: moneyRule.optional().default(0),
+  paymentStatus: z.enum(LOAD_PAYMENT_STATUSES).optional().default('belum_dibayar'),
+  notes: z.string().trim().max(1000, 'Catatan maksimal 1000 karakter').optional().default(''),
+})
+
+export const driverLoadBatchSchema = z.object({
+  items: z
+    .array(driverLoadSchema)
+    .min(1, 'Tambahkan minimal satu baris muatan')
+    .max(100, 'Maksimal 100 muatan per penyimpanan'),
+})
+
+export const driverLoadMarkPaidSchema = z.object({
+  ids: z.array(z.coerce.number().int().positive()).min(1, 'Pilih minimal satu muatan'),
+  paymentStatus: z.enum(LOAD_PAYMENT_STATUSES).optional().default('dibayar'),
 })

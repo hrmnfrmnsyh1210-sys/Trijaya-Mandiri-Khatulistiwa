@@ -174,3 +174,18 @@ export const containerProofPhotos = mysqlTable('container_proof_photos', {
   notes: text('notes').notNull(),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
+
+export const driverLoads = mysqlTable('driver_loads', {
+  id: int('id').autoincrement().primaryKey(),
+  loadDate: varchar('load_date', { length: 10 }).notNull(),
+  driverName: varchar('driver_name', { length: 120 }).notNull(),
+  containerSize: varchar('container_size', { length: 16 }).notNull(),
+  destination: varchar('destination', { length: 190 }).notNull(),
+  containerNo: varchar('container_no', { length: 60 }).notNull().default(''),
+  vehicleId: int('vehicle_id'),
+  driverFee: varchar('driver_fee', { length: 24 }).notNull().default('0'),
+  paymentStatus: varchar('payment_status', { length: 24 }).notNull().default('belum_dibayar'),
+  notes: text('notes').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow(),
+})

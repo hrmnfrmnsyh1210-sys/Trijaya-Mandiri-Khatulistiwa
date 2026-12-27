@@ -8,8 +8,10 @@ useSeoMeta({
 import {
   ArrowUpRight,
   Camera,
+  ClipboardList,
   ExternalLink,
   FileBarChart2,
+  FileSpreadsheet,
   FileText,
   Layers,
   LayoutDashboard,
@@ -51,6 +53,8 @@ const navSections = [
   {
     title: 'Operasional & Armada',
     items: [
+      { label: 'Muatan & Gaji Supir', to: '/admin/muatan', icon: ClipboardList },
+      { label: 'Slip Gaji Supir', to: '/admin/muatan/slip', icon: FileSpreadsheet },
       { label: 'Bukti Kontainer', to: '/admin/bukti-kontainer', icon: Camera },
       { label: 'Pengeluaran Kendaraan', to: '/admin/pengeluaran', icon: Wallet },
       { label: 'Laporan Pengeluaran', to: '/admin/pengeluaran/laporan', icon: FileBarChart2 },
@@ -75,6 +79,7 @@ const isActive = (item: NavItem) => {
   if ('exact' in item && item.exact) return route.path === item.to
   if (item.to === '/admin/invoice' && route.path.startsWith('/admin/invoice/laporan')) return false
   if (item.to === '/admin/pengeluaran' && route.path.startsWith('/admin/pengeluaran/laporan')) return false
+  if (item.to === '/admin/muatan' && route.path.startsWith('/admin/muatan/slip')) return false
   return route.path === item.to || route.path.startsWith(`${item.to}/`)
 }
 
