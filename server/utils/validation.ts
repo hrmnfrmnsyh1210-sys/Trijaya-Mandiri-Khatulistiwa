@@ -12,6 +12,7 @@ import {
 } from '#shared/documents'
 import { EXPENSE_CATEGORIES, normalizePlateNumber } from '#shared/expenses'
 import { PROOF_JOB_STATUSES } from '#shared/proofs'
+import { WAGE_STATUSES } from '#shared/loads'
 
 export const loginSchema = z.object({
   email: z
@@ -414,4 +415,68 @@ export const proofJobStatusSchema = z.object({
   status: z.enum(PROOF_JOB_STATUSES, {
     errorMap: () => ({ message: 'Status tugas tidak valid' }),
   }),
+})
+
+/* ------------------------------------------------------------------ */
+/* Muatan & Gaji Supir                                                 */
+/* ------------------------------------------------------------------ */
+
+export const driverLoadSchema = z.object({
+  loadDate: isoDateRule,
+  vehicleId: z
+    .union([z.number(), z.string(), z.null(), z.undefined()])
+    .transform((value) => {
+      if (value === null || value === undefined || value === '') return null
+      const num = Number(value)
+      return Number.isInteger(num) && num > 0 ? num : null
+    }),
+  driverName: z
+    .string({ required_error: 'Nama supir wajib diisi' })
+    .trim()
+    .min(2, 'Nama supir minimal 2 karakter')
+    .max(120, 'Nama supir maksimal 120 karakter'),
+  containerNo: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .max(60, 'Nomor kontainer maksimal 60 karakter')
+    .optional()
+    .default(''),
+  customerName: z.string().trim().max(190, 'Nama pelanggan maksimal 190 karakter').optional().default(''),
+  origin: z.string().trim().max(160, 'Lokasi asal maksimal 160 karakter').optional().default(''),
+  destination: z.string().trim().max(160, 'Lokasi tujuan maksimal 160 karakter').optional().default(''),
+  cargoDesc: z.string().trim().max(255, 'Keterangan muatan maksimal 255 karakter').optional().default(''),
+  driverWage: moneyRule.optional().default(0),
+  roadMoney: moneyRule.optional().default(0),
+  wageStatus: z.enum(WAGE_STATUSES, {
+    errorMap: () => ({ message: 'Status gaji supir tidak valid' }),
+  }),
+  paidDate: z
+    .string()
+    .trim()
+    .max(10)
+    .refine((value) => value === '' || /^\d{4}-\d{2}-\d{2}$/.test(value), 'Tanggal pembayaran tidak valid')
+    .optional()
+    .default(''),
+  proofJobId: z
+    .union([z.number(), z.string(), z.null(), z.undefined()])
+    .transform((value) => {
+      if (value === null || value === undefined || value === '') return null
+      const num = Number(value)
+      return Number.isInteger(num) && num > 0 ? num : null
+    }),
+  notes: z.string().trim().max(1000, 'Catatan maksimal 1000 karakter').optional().default(''),
+})
+
+export const driverLoadWageStatusSchema = z.object({
+  wageStatus: z.enum(WAGE_STATUSES, {
+    errorMap: () => ({ message: 'Status gaji supir tidak valid' }),
+  }),
+  paidDate: z
+    .string()
+    .trim()
+    .max(10)
+    .refine((value) => value === '' || /^\d{4}-\d{2}-\d{2}$/.test(value), 'Tanggal pembayaran tidak valid')
+    .optional()
+    .default(''),
 })

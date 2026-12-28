@@ -17,6 +17,7 @@ import {
   LogOut,
   Menu,
   MessageSquareText,
+  Package,
   ReceiptText,
   Settings,
   Sparkles,
@@ -51,6 +52,7 @@ const navSections = [
   {
     title: 'Operasional & Armada',
     items: [
+      { label: 'Muatan & Gaji Supir', to: '/admin/muatan-supir', icon: Package },
       { label: 'Bukti Kontainer', to: '/admin/bukti-kontainer', icon: Camera },
       { label: 'Pengeluaran Kendaraan', to: '/admin/pengeluaran', icon: Wallet },
       { label: 'Laporan Pengeluaran', to: '/admin/pengeluaran/laporan', icon: FileBarChart2 },

@@ -174,3 +174,34 @@ export const containerProofPhotos = mysqlTable('container_proof_photos', {
   notes: text('notes').notNull(),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
+
+export const driverLoads = mysqlTable('driver_loads', {
+  id: int('id').autoincrement().primaryKey(),
+  loadDate: varchar('load_date', { length: 10 }).notNull(),
+  vehicleId: int('vehicle_id'),
+  driverName: varchar('driver_name', { length: 120 }).notNull(),
+  containerNo: varchar('container_no', { length: 60 }).notNull().default(''),
+  customerName: varchar('customer_name', { length: 190 }).notNull().default(''),
+  origin: varchar('origin', { length: 160 }).notNull().default(''),
+  destination: varchar('destination', { length: 160 }).notNull().default(''),
+  cargoDesc: varchar('cargo_desc', { length: 255 }).notNull().default(''),
+  driverWage: varchar('driver_wage', { length: 24 }).notNull().default('0'),
+  roadMoney: varchar('road_money', { length: 24 }).notNull().default('0'),
+  wageStatus: varchar('wage_status', { length: 20 }).notNull().default('belum_dibayar'),
+  paidDate: varchar('paid_date', { length: 10 }).notNull().default(''),
+  proofJobId: int('proof_job_id'),
+  notes: text('notes').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow(),
+})
+
+export const driverLoadPhotos = mysqlTable('driver_load_photos', {
+  id: int('id').autoincrement().primaryKey(),
+  loadId: int('load_id').notNull(),
+  storageKey: varchar('storage_key', { length: 255 }).notNull(),
+  fileName: varchar('file_name', { length: 180 }).notNull().default(''),
+  mimeType: varchar('mime_type', { length: 60 }).notNull().default('image/jpeg'),
+  fileSize: int('file_size').notNull().default(0),
+  caption: varchar('caption', { length: 255 }).notNull().default(''),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})

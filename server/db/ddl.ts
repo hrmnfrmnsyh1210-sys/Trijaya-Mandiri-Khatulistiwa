@@ -189,4 +189,39 @@ export const DDL_STATEMENTS: string[] = [
     INDEX \`container_proof_photos_job_id_idx\` (\`job_id\`),
     INDEX \`container_proof_photos_stage_idx\` (\`stage\`)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+  `CREATE TABLE IF NOT EXISTS \`driver_loads\` (
+    \`id\` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    \`load_date\` VARCHAR(10) NOT NULL,
+    \`vehicle_id\` INT NULL DEFAULT NULL,
+    \`driver_name\` VARCHAR(120) NOT NULL,
+    \`container_no\` VARCHAR(60) NOT NULL DEFAULT '',
+    \`customer_name\` VARCHAR(190) NOT NULL DEFAULT '',
+    \`origin\` VARCHAR(160) NOT NULL DEFAULT '',
+    \`destination\` VARCHAR(160) NOT NULL DEFAULT '',
+    \`cargo_desc\` VARCHAR(255) NOT NULL DEFAULT '',
+    \`driver_wage\` VARCHAR(24) NOT NULL DEFAULT '0',
+    \`road_money\` VARCHAR(24) NOT NULL DEFAULT '0',
+    \`wage_status\` VARCHAR(20) NOT NULL DEFAULT 'belum_dibayar',
+    \`paid_date\` VARCHAR(10) NOT NULL DEFAULT '',
+    \`proof_job_id\` INT NULL DEFAULT NULL,
+    \`notes\` TEXT NOT NULL,
+    \`created_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    \`updated_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX \`driver_loads_load_date_idx\` (\`load_date\`),
+    INDEX \`driver_loads_vehicle_id_idx\` (\`vehicle_id\`),
+    INDEX \`driver_loads_wage_status_idx\` (\`wage_status\`)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+  `CREATE TABLE IF NOT EXISTS \`driver_load_photos\` (
+    \`id\` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    \`load_id\` INT NOT NULL,
+    \`storage_key\` VARCHAR(255) NOT NULL,
+    \`file_name\` VARCHAR(180) NOT NULL DEFAULT '',
+    \`mime_type\` VARCHAR(60) NOT NULL DEFAULT 'image/jpeg',
+    \`file_size\` INT NOT NULL DEFAULT 0,
+    \`caption\` VARCHAR(255) NOT NULL DEFAULT '',
+    \`created_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX \`driver_load_photos_load_id_idx\` (\`load_id\`)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 ]
