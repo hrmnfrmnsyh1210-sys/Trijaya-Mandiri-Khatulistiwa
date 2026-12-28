@@ -10,9 +10,8 @@ export default defineEventHandler(async (event) => {
     .from(driverLoads)
     .where(eq(driverLoads.id, id))
     .limit(1)
-
   if (!existing) {
-    throw createError({ statusCode: 404, message: 'Data muatan & gaji supir tidak ditemukan.' })
+    throw createError({ statusCode: 404, message: 'Catatan muatan tidak ditemukan.' })
   }
 
   const photos = await db
@@ -26,6 +25,5 @@ export default defineEventHandler(async (event) => {
 
   await db.delete(driverLoadPhotos).where(eq(driverLoadPhotos.loadId, id))
   await db.delete(driverLoads).where(eq(driverLoads.id, id))
-
   return { ok: true, id }
 })

@@ -1,16 +1,17 @@
 import type {
+  ContainerSize,
   DriverLoadPhotoRecord,
   DriverLoadRecord,
-  WageStatus,
+  LoadPaymentStatus,
 } from '#shared/loads'
 import type { driverLoadPhotos, driverLoads } from '../db/schema'
 
-type LoadRow = typeof driverLoads.$inferSelect
-type LoadPhotoRow = typeof driverLoadPhotos.$inferSelect
+type DriverLoadRow = typeof driverLoads.$inferSelect
+type DriverLoadPhotoRow = typeof driverLoadPhotos.$inferSelect
 
 const round2 = (value: number) => Math.round((Number(value) || 0) * 100) / 100
 
-export function mapDriverLoadPhotoRow(row: LoadPhotoRow): DriverLoadPhotoRecord {
+export function mapDriverLoadPhotoRow(row: DriverLoadPhotoRow): DriverLoadPhotoRecord {
   return {
     id: row.id,
     loadId: row.loadId,
@@ -24,27 +25,23 @@ export function mapDriverLoadPhotoRow(row: LoadPhotoRow): DriverLoadPhotoRecord 
 }
 
 export function mapDriverLoadRow(
-  row: LoadRow,
-  vehicle: { plateNumber: string; name: string } | null | undefined,
-  photos: DriverLoadPhotoRecord[],
+  row: DriverLoadRow,
+  vehicle?: { plateNumber: string } | null,
+  photos: DriverLoadPhotoRecord[] = [],
 ): DriverLoadRecord {
   return {
     id: row.id,
     loadDate: row.loadDate,
+    driverName: row.driverName,
+    containerSize: (row.containerSize === '40"' || row.containerSize === '45"'
+      ? row.containerSize
+      : '20"') as ContainerSize,
+    destination: row.destination,
+    containerNo: row.containerNo,
     vehicleId: row.vehicleId ?? null,
     vehiclePlateNumber: vehicle?.plateNumber || '',
-    vehicleName: vehicle?.name || '',
-    driverName: row.driverName,
-    containerNo: row.containerNo,
-    customerName: row.customerName,
-    origin: row.origin,
-    destination: row.destination,
-    cargoDesc: row.cargoDesc,
-    driverWage: round2(Number(row.driverWage) || 0),
-    roadMoney: round2(Number(row.roadMoney) || 0),
-    wageStatus: (row.wageStatus === 'dibayar' ? 'dibayar' : 'belum_dibayar') as WageStatus,
-    paidDate: row.paidDate,
-    proofJobId: row.proofJobId ?? null,
+    driverFee: round2(Number(row.driverFee) || 0),
+    paymentStatus: (row.paymentStatus === 'dibayar' ? 'dibayar' : 'belum_dibayar') as LoadPaymentStatus,
     notes: row.notes,
     photoCount: photos.length,
     photos,

@@ -1,5 +1,4 @@
 import { asc, eq } from 'drizzle-orm'
-import { todayIso } from '#shared/documents'
 import { driverLoadPhotos, driverLoads, vehicles } from '../../../db/schema'
 
 export default defineEventHandler(async (event) => {
@@ -12,15 +11,14 @@ export default defineEventHandler(async (event) => {
     .from(driverLoads)
     .where(eq(driverLoads.id, id))
     .limit(1)
-
   if (!existing) {
-    throw createError({ statusCode: 404, message: 'Data muatan & gaji supir tidak ditemukan.' })
+    throw createError({ statusCode: 404, message: 'Catatan muatan tidak ditemukan.' })
   }
 
-  let vehicle: { plateNumber: string; name: string } | null = null
+  let vehicle: { plateNumber: string } | null = null
   if (data.vehicleId) {
     const [found] = await db
-      .select({ plateNumber: vehicles.plateNumber, name: vehicles.name })
+      .select({ plateNumber: vehicles.plateNumber })
       .from(vehicles)
       .where(eq(vehicles.id, data.vehicleId))
       .limit(1)
@@ -30,24 +28,17 @@ export default defineEventHandler(async (event) => {
     vehicle = found
   }
 
-  const paidDate = data.wageStatus === 'dibayar' ? (data.paidDate || todayIso()) : ''
-
   await db
     .update(driverLoads)
     .set({
       loadDate: data.loadDate,
-      vehicleId: data.vehicleId,
       driverName: data.driverName,
-      containerNo: data.containerNo,
-      customerName: data.customerName,
-      origin: data.origin,
+      containerSize: data.containerSize,
       destination: data.destination,
-      cargoDesc: data.cargoDesc,
-      driverWage: formatMoneyForDb(data.driverWage),
-      roadMoney: formatMoneyForDb(data.roadMoney),
-      wageStatus: data.wageStatus,
-      paidDate,
-      proofJobId: data.proofJobId,
+      containerNo: data.containerNo,
+      vehicleId: data.vehicleId,
+      driverFee: formatMoneyForDb(data.driverFee),
+      paymentStatus: data.paymentStatus,
       notes: data.notes,
     })
     .where(eq(driverLoads.id, id))

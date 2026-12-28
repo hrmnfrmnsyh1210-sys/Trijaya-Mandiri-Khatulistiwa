@@ -1,56 +1,93 @@
 import { eq } from 'drizzle-orm'
-import { todayIso } from '#shared/documents'
 import { driverLoads, vehicles } from '../../../db/schema'
 
 export default defineEventHandler(async (event) => {
-  const data = await parseRequestBody(event, driverLoadSchema)
+  const rawBody = await readBody(event).catch(() => null)
   const db = useDb()
 
-  let vehicle: { plateNumber: string; name: string } | null = null
-  if (data.vehicleId) {
-    const [found] = await db
-      .select({ plateNumber: vehicles.plateNumber, name: vehicles.name })
-      .from(vehicles)
-      .where(eq(vehicles.id, data.vehicleId))
-      .limit(1)
-    if (!found) {
-      throw createError({ statusCode: 400, message: 'Kendaraan yang dipilih tidak ditemukan.' })
+  // Mendukung input batch ({ items: [...] }) atau satu catatan langsung.
+  const isBatch = rawBody && typeof rawBody === 'object' && Array.isArray((rawBody as { items?: unknown }).items)
+  let entries: Array<{
+    loadDate: string
+    driverName: string
+    containerSize: string
+    destination: string
+    containerNo: string
+    vehicleId: number | null
+    driverFee: number
+    paymentStatus: string
+    notes: string
+  }>
+
+  if (isBatch) {
+    const parsed = driverLoadBatchSchema.safeParse(rawBody)
+    if (!parsed.success) {
+      const first = parsed.error.issues[0]
+      throw createError({
+        statusCode: 400,
+        message: first?.message || 'Data muatan tidak valid',
+      })
     }
-    vehicle = found
+    entries = parsed.data.items
+  } else {
+    const parsed = driverLoadSchema.safeParse(rawBody ?? {})
+    if (!parsed.success) {
+      const first = parsed.error.issues[0]
+      throw createError({
+        statusCode: 400,
+        message: first?.message || 'Data muatan tidak valid',
+      })
+    }
+    entries = [parsed.data]
   }
 
-  const paidDate = data.wageStatus === 'dibayar' ? (data.paidDate || todayIso()) : ''
+  const insertedIds: number[] = []
+  const vehicleCache = new Map<number, { plateNumber: string } | null>()
 
-  const [inserted] = await db
-    .insert(driverLoads)
-    .values({
-      loadDate: data.loadDate,
-      vehicleId: data.vehicleId,
-      driverName: data.driverName,
-      containerNo: data.containerNo,
-      customerName: data.customerName,
-      origin: data.origin,
-      destination: data.destination,
-      cargoDesc: data.cargoDesc,
-      driverWage: formatMoneyForDb(data.driverWage),
-      roadMoney: formatMoneyForDb(data.roadMoney),
-      wageStatus: data.wageStatus,
-      paidDate,
-      proofJobId: data.proofJobId,
-      notes: data.notes,
-    })
-    .$returningId()
+  for (const item of entries) {
+    if (item.vehicleId && !vehicleCache.has(item.vehicleId)) {
+      const [vehicle] = await db
+        .select({ plateNumber: vehicles.plateNumber })
+        .from(vehicles)
+        .where(eq(vehicles.id, item.vehicleId))
+        .limit(1)
+      vehicleCache.set(item.vehicleId, vehicle || null)
+    }
 
-  if (!inserted?.id) {
-    throw createError({ statusCode: 500, message: 'Gagal menyimpan data muatan & gaji supir.' })
+    const [inserted] = await db
+      .insert(driverLoads)
+      .values({
+        loadDate: item.loadDate,
+        driverName: item.driverName,
+        containerSize: item.containerSize,
+        destination: item.destination,
+        containerNo: item.containerNo,
+        vehicleId: item.vehicleId && vehicleCache.get(item.vehicleId) ? item.vehicleId : null,
+        driverFee: formatMoneyForDb(item.driverFee),
+        paymentStatus: item.paymentStatus,
+        notes: item.notes,
+      })
+      .$returningId()
+
+    if (inserted?.id) {
+      insertedIds.push(inserted.id)
+    }
   }
 
-  const [row] = await db
-    .select()
-    .from(driverLoads)
-    .where(eq(driverLoads.id, inserted.id))
-    .limit(1)
+  if (!insertedIds.length) {
+    throw createError({ statusCode: 500, message: 'Gagal menyimpan catatan muatan.' })
+  }
+
+  const rows = await Promise.all(
+    insertedIds.map((id) =>
+      db.select().from(driverLoads).where(eq(driverLoads.id, id)).limit(1).then((r) => r[0]),
+    ),
+  )
+
+  const mapped = rows
+    .filter((row): row is NonNullable<typeof row> => Boolean(row))
+    .map((row) => mapDriverLoadRow(row, row.vehicleId ? vehicleCache.get(row.vehicleId) : null, []))
 
   setResponseStatus(event, 201)
-  return mapDriverLoadRow(row!, vehicle, [])
+  return isBatch ? { count: mapped.length, items: mapped } : mapped[0]
 })

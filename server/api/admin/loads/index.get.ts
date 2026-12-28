@@ -1,8 +1,8 @@
 import { asc, desc } from 'drizzle-orm'
 import {
-  WAGE_STATUSES,
+  LOAD_PAYMENT_STATUSES,
   type DriverLoadPhotoRecord,
-  type DriverWageSummary,
+  type DriverLoadSummaryByDriver,
 } from '#shared/loads'
 import { driverLoadPhotos, driverLoads, vehicles } from '../../../db/schema'
 
@@ -15,9 +15,14 @@ export default defineEventHandler(async (event) => {
   const monthFilter = typeof query.month === 'string' && /^\d{4}-\d{2}$/.test(query.month.trim())
     ? query.month.trim()
     : ''
-  const vehicleIdFilter = query.vehicleId ? Number(query.vehicleId) : null
-  const wageStatusFilter = typeof query.wageStatus === 'string' ? query.wageStatus.trim() : ''
-  const driverFilter = typeof query.driverName === 'string' ? query.driverName.trim().toLowerCase() : ''
+  const dateFromFilter = typeof query.dateFrom === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(query.dateFrom.trim())
+    ? query.dateFrom.trim()
+    : ''
+  const dateToFilter = typeof query.dateTo === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(query.dateTo.trim())
+    ? query.dateTo.trim()
+    : ''
+  const driverFilter = typeof query.driver === 'string' ? query.driver.trim().toLowerCase() : ''
+  const statusFilter = typeof query.status === 'string' ? query.status.trim() : ''
   const searchFilter = typeof query.search === 'string' ? query.search.trim().toLowerCase() : ''
 
   const [loadRows, photoRows, vehicleRows] = await Promise.all([
@@ -30,7 +35,10 @@ export default defineEventHandler(async (event) => {
       .from(driverLoadPhotos)
       .orderBy(asc(driverLoadPhotos.createdAt), asc(driverLoadPhotos.id)),
     db
-      .select({ id: vehicles.id, plateNumber: vehicles.plateNumber, name: vehicles.name })
+      .select({
+        id: vehicles.id,
+        plateNumber: vehicles.plateNumber,
+      })
       .from(vehicles),
   ])
 
@@ -43,6 +51,16 @@ export default defineEventHandler(async (event) => {
     photosByLoad.set(row.loadId, list)
   }
 
+  // Kumpulkan daftar nama supir unik dari seluruh catatan (untuk filter/autocomplete).
+  const driverSet = new Map<string, string>()
+  for (const row of loadRows) {
+    const clean = row.driverName.trim()
+    if (clean) {
+      driverSet.set(clean.toLowerCase(), clean)
+    }
+  }
+  const drivers = Array.from(driverSet.values()).sort((a, b) => a.localeCompare(b, 'id'))
+
   const mapped = loadRows
     .map((row) =>
       mapDriverLoadRow(
@@ -52,32 +70,24 @@ export default defineEventHandler(async (event) => {
       ),
     )
     .filter((item) => {
-      if (monthFilter && !item.loadDate.startsWith(monthFilter)) {
-        return false
-      }
-      if (vehicleIdFilter && Number.isInteger(vehicleIdFilter) && item.vehicleId !== vehicleIdFilter) {
-        return false
-      }
+      if (monthFilter && !item.loadDate.startsWith(monthFilter)) return false
+      if (dateFromFilter && item.loadDate < dateFromFilter) return false
+      if (dateToFilter && item.loadDate > dateToFilter) return false
+      if (driverFilter && item.driverName.toLowerCase() !== driverFilter) return false
       if (
-        wageStatusFilter
-        && (WAGE_STATUSES as readonly string[]).includes(wageStatusFilter)
-        && item.wageStatus !== wageStatusFilter
+        statusFilter
+        && (LOAD_PAYMENT_STATUSES as readonly string[]).includes(statusFilter)
+        && item.paymentStatus !== statusFilter
       ) {
-        return false
-      }
-      if (driverFilter && item.driverName.toLowerCase() !== driverFilter) {
         return false
       }
       if (searchFilter) {
         const haystack = [
           item.driverName,
+          item.destination,
+          item.containerSize,
           item.containerNo,
           item.vehiclePlateNumber,
-          item.vehicleName,
-          item.customerName,
-          item.origin,
-          item.destination,
-          item.cargoDesc,
           item.notes,
         ]
           .filter(Boolean)
@@ -88,52 +98,75 @@ export default defineEventHandler(async (event) => {
       return true
     })
 
-  let totalDriverWage = 0
-  let paidWage = 0
-  let unpaidWage = 0
-  let totalRoadMoney = 0
-  const byDriverMap = new Map<string, DriverWageSummary>()
+  let count20 = 0
+  let count40 = 0
+  let count45 = 0
+  let totalFee = 0
+  let unpaidFee = 0
+  let paidFee = 0
+  let unpaidCount = 0
+  let paidCount = 0
+
+  const byDriverMap = new Map<string, DriverLoadSummaryByDriver>()
 
   for (const item of mapped) {
-    totalDriverWage += item.driverWage
-    totalRoadMoney += item.roadMoney
-    if (item.wageStatus === 'dibayar') {
-      paidWage += item.driverWage
+    totalFee += item.driverFee
+    if (item.containerSize === '40"') count40 += 1
+    else if (item.containerSize === '45"') count45 += 1
+    else count20 += 1
+
+    if (item.paymentStatus === 'dibayar') {
+      paidFee += item.driverFee
+      paidCount += 1
     } else {
-      unpaidWage += item.driverWage
+      unpaidFee += item.driverFee
+      unpaidCount += 1
     }
 
-    const key = item.driverName.trim() || 'Tanpa Nama'
-    const curr = byDriverMap.get(key) || {
-      driverName: key,
-      loadCount: 0,
-      totalWage: 0,
-      unpaidWage: 0,
-      paidWage: 0,
-      totalRoadMoney: 0,
+    const key = item.driverName.trim().toLowerCase()
+    const current = byDriverMap.get(key) || {
+      driverName: item.driverName,
+      totalTrips: 0,
+      count20: 0,
+      count40: 0,
+      count45: 0,
+      totalFee: 0,
+      unpaidFee: 0,
+      paidFee: 0,
     }
-    curr.loadCount += 1
-    curr.totalWage = round2(curr.totalWage + item.driverWage)
-    curr.totalRoadMoney = round2(curr.totalRoadMoney + item.roadMoney)
-    if (item.wageStatus === 'dibayar') {
-      curr.paidWage = round2(curr.paidWage + item.driverWage)
-    } else {
-      curr.unpaidWage = round2(curr.unpaidWage + item.driverWage)
-    }
-    byDriverMap.set(key, curr)
+    current.totalTrips += 1
+    if (item.containerSize === '40"') current.count40 += 1
+    else if (item.containerSize === '45"') current.count45 += 1
+    else current.count20 += 1
+    current.totalFee += item.driverFee
+    if (item.paymentStatus === 'dibayar') current.paidFee += item.driverFee
+    else current.unpaidFee += item.driverFee
+    byDriverMap.set(key, current)
   }
 
-  const byDriver = Array.from(byDriverMap.values()).sort((a, b) => b.totalWage - a.totalWage)
+  const byDriver = Array.from(byDriverMap.values())
+    .map((entry) => ({
+      ...entry,
+      totalFee: round2(entry.totalFee),
+      unpaidFee: round2(entry.unpaidFee),
+      paidFee: round2(entry.paidFee),
+    }))
+    .sort((a, b) => a.driverName.localeCompare(b, 'id'))
 
   return {
     items: mapped,
     summary: {
-      totalLoads: mapped.length,
-      totalDriverWage: round2(totalDriverWage),
-      paidWage: round2(paidWage),
-      unpaidWage: round2(unpaidWage),
-      totalRoadMoney: round2(totalRoadMoney),
-      byDriver,
+      totalTrips: mapped.length,
+      count20,
+      count40,
+      count45,
+      totalFee: round2(totalFee),
+      unpaidFee: round2(unpaidFee),
+      paidFee: round2(paidFee),
+      unpaidCount,
+      paidCount,
     },
+    byDriver,
+    drivers,
   }
 })
