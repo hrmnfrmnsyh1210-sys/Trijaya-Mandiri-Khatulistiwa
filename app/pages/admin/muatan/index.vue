@@ -851,18 +851,48 @@ const exportCsv = () => {
                 </p>
               </td>
               <td class="px-4 py-3.5 text-center whitespace-nowrap">
+                <div v-if="item.photos?.length" class="inline-flex items-center gap-1.5">
+                  <button
+                    v-for="photo in item.photos.slice(0, 3)"
+                    :key="photo.id"
+                    type="button"
+                    class="group relative h-10 w-10 overflow-hidden rounded-lg border border-black/10 bg-[#f8faf8] transition hover:border-brand hover:ring-2 hover:ring-brand/30"
+                    :title="photo.fileName || 'Lihat foto bukti'"
+                    @click="galleryLoad = item"
+                  >
+                    <img
+                      :src="photo.photoUrl"
+                      :alt="photo.fileName || 'Bukti kontainer'"
+                      class="h-full w-full object-cover transition group-hover:scale-105"
+                      loading="lazy"
+                    />
+                  </button>
+                  <button
+                    v-if="item.photos.length > 3"
+                    type="button"
+                    class="flex h-10 min-w-[2.25rem] items-center justify-center rounded-lg border border-black/10 bg-[#f8faf8] px-1.5 text-[11px] font-extrabold text-ink-soft transition hover:border-brand hover:text-brand"
+                    title="Lihat semua foto"
+                    @click="galleryLoad = item"
+                  >
+                    +{{ item.photos.length - 3 }}
+                  </button>
+                  <button
+                    type="button"
+                    class="flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-brand/40 bg-brand-soft/40 text-brand-dark transition hover:bg-brand hover:text-white"
+                    title="Tambah / drag & drop foto bukti"
+                    @click="galleryLoad = item"
+                  >
+                    <Plus class="h-3.5 w-3.5" />
+                  </button>
+                </div>
                 <button
+                  v-else
                   type="button"
-                  class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold transition"
-                  :class="
-                    item.photoCount > 0
-                      ? 'border-brand/30 bg-brand-soft text-brand-dark hover:bg-brand hover:text-white'
-                      : 'border-black/10 bg-[#f8faf8] text-ink-soft hover:border-brand/40 hover:text-brand'
-                  "
+                  class="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-[#f8faf8] px-3 py-1 text-[11px] font-bold text-ink-soft transition hover:border-brand/40 hover:text-brand"
                   @click="galleryLoad = item"
                 >
                   <Camera class="h-3.5 w-3.5" />
-                  <span>{{ item.photoCount > 0 ? `${item.photoCount} foto` : 'Upload' }}</span>
+                  <span>Upload</span>
                 </button>
               </td>
               <td class="px-4 py-3.5 text-right whitespace-nowrap">
