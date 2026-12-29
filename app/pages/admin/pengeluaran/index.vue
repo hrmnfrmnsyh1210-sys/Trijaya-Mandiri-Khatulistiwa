@@ -62,6 +62,12 @@ const [expensesRes, vehiclesRes] = await Promise.all([
 const { data, pending, error, refresh } = expensesRes
 const vehicles = computed(() => vehiclesRes.data.value ?? [])
 const items = computed(() => data.value?.items ?? [])
+const {
+  page: currentPage,
+  perPage,
+  totalItems,
+  paginatedItems,
+} = useAdminPagination(items, 10)
 const summary = computed(() => data.value?.summary ?? {
   totalAmount: 0,
   totalCount: 0,
@@ -484,7 +490,7 @@ const categoryPercent = (total: number) => {
               </tr>
             </thead>
             <tbody class="divide-y divide-black/[0.05]">
-              <tr v-for="item in items" :key="item.id" class="transition-colors hover:bg-[#f7faf7]">
+              <tr v-for="item in paginatedItems" :key="item.id" class="transition-colors hover:bg-[#f7faf7]">
                 <td class="whitespace-nowrap px-5 py-4 font-semibold text-ink-soft">
                   {{ formatDateId(item.expenseDate) }}
                 </td>
@@ -541,7 +547,7 @@ const categoryPercent = (total: number) => {
 
         <!-- Mobile cards -->
         <ul class="divide-y divide-black/[0.06] lg:hidden">
-          <li v-for="item in items" :key="item.id" class="p-4">
+          <li v-for="item in paginatedItems" :key="item.id" class="p-4">
             <div class="flex items-start justify-between gap-3">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -578,6 +584,12 @@ const categoryPercent = (total: number) => {
             </div>
           </li>
         </ul>
+
+        <AdminPagination
+          v-model:page="currentPage"
+          v-model:per-page="perPage"
+          :total-items="totalItems"
+        />
       </section>
     </template>
 

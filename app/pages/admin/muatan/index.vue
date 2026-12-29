@@ -68,6 +68,12 @@ const [loadsRes, vehiclesRes] = await Promise.all([
 const { data, pending, error, refresh } = loadsRes
 const vehicles = computed(() => vehiclesRes.data.value ?? [])
 const items = computed(() => data.value?.items ?? [])
+const {
+  page: currentPage,
+  perPage,
+  totalItems,
+  paginatedItems,
+} = useAdminPagination(items, 10)
 const byDriver = computed(() => data.value?.byDriver ?? [])
 const drivers = computed(() => {
   const names = new Set<string>()
@@ -738,7 +744,7 @@ const pdfReportUrl = computed(() => {
             </tr>
           </thead>
           <tbody class="divide-y divide-black/[0.05]">
-            <tr v-for="item in items" :key="item.id" class="transition hover:bg-[#fafcfa]">
+            <tr v-for="item in paginatedItems" :key="item.id" class="transition hover:bg-[#fafcfa]">
               <td class="px-5 py-3.5 whitespace-nowrap">
                 <p class="font-bold text-ink">{{ formatDateId(item.loadDate) }}</p>
                 <p class="text-[11.5px] text-ink-soft">{{ formatDayNameId(item.loadDate) }}</p>
@@ -832,6 +838,12 @@ const pdfReportUrl = computed(() => {
           </tbody>
         </table>
       </div>
+      <AdminPagination
+        v-if="items.length"
+        v-model:page="currentPage"
+        v-model:per-page="perPage"
+        :total-items="totalItems"
+      />
     </div>
 
     <!-- Modal Tambah Muatan (Multi-baris & Tempel WA) -->

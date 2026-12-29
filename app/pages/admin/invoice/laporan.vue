@@ -106,6 +106,13 @@ const { data, pending, error, refresh } = await useFetch<ReportResponse>('/api/a
 
 const report = computed(() => data.value ?? null)
 const items = computed(() => report.value?.items ?? [])
+const {
+  page: currentPage,
+  perPage,
+  totalItems,
+  paginatedItems,
+  startIndex,
+} = useAdminPagination(items, 10)
 const summary = computed(() => report.value?.summary ?? {
   totalCount: 0,
   activeCount: 0,
@@ -491,12 +498,12 @@ const exportCsv = () => {
               </thead>
               <tbody class="divide-y divide-black/[0.05]">
                 <tr
-                  v-for="(item, idx) in items"
+                  v-for="(item, idx) in paginatedItems"
                   :key="item.id"
                   class="transition-colors hover:bg-[#f7faf7]"
                   :class="item.status === 'batal' ? 'opacity-60' : ''"
                 >
-                  <td class="px-4 py-3.5 text-center font-semibold text-ink-mute">{{ idx + 1 }}</td>
+                  <td class="px-4 py-3.5 text-center font-semibold text-ink-mute">{{ startIndex + idx + 1 }}</td>
                   <td class="whitespace-nowrap px-4 py-3.5 text-ink-soft">{{ formatDateId(item.docDate) }}</td>
                   <td class="whitespace-nowrap px-4 py-3.5 font-extrabold text-ink">
                     <NuxtLink :to="`/admin/invoice/${item.id}`" class="hover:text-brand">
@@ -547,7 +554,7 @@ const exportCsv = () => {
 
           <!-- Mobile -->
           <ul class="divide-y divide-black/[0.06] lg:hidden">
-            <li v-for="item in items" :key="item.id" class="p-4" :class="item.status === 'batal' ? 'opacity-65' : ''">
+            <li v-for="item in paginatedItems" :key="item.id" class="p-4" :class="item.status === 'batal' ? 'opacity-65' : ''">
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <NuxtLink :to="`/admin/invoice/${item.id}`" class="font-extrabold text-ink">
@@ -576,6 +583,12 @@ const exportCsv = () => {
               <p class="mt-2 text-[11.5px] text-ink-mute">{{ formatDateId(item.docDate) }}</p>
             </li>
           </ul>
+
+          <AdminPagination
+            v-model:page="currentPage"
+            v-model:per-page="perPage"
+            :total-items="totalItems"
+          />
         </template>
       </section>
     </template>

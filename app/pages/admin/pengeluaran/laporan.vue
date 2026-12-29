@@ -88,6 +88,13 @@ const { data, pending, error, refresh } = await useFetch<ExpenseReportResponse>(
 
 const report = computed(() => data.value ?? null)
 const items = computed(() => report.value?.items ?? [])
+const {
+  page: currentPage,
+  perPage,
+  totalItems,
+  paginatedItems,
+  startIndex,
+} = useAdminPagination(items, 10)
 const vehicles = computed(() => report.value?.vehicles ?? [])
 const summary = computed(() => report.value?.summary ?? {
   totalAmount: 0,
@@ -445,8 +452,8 @@ const exportCsv = () => {
                 </tr>
               </thead>
               <tbody class="divide-y divide-black/[0.05]">
-                <tr v-for="(item, idx) in items" :key="item.id" class="transition-colors hover:bg-[#f7faf7]">
-                  <td class="px-4 py-3.5 text-center font-semibold text-ink-mute">{{ idx + 1 }}</td>
+                <tr v-for="(item, idx) in paginatedItems" :key="item.id" class="transition-colors hover:bg-[#f7faf7]">
+                  <td class="px-4 py-3.5 text-center font-semibold text-ink-mute">{{ startIndex + idx + 1 }}</td>
                   <td class="whitespace-nowrap px-4 py-3.5 text-ink-soft">{{ formatDateId(item.expenseDate) }}</td>
                   <td class="whitespace-nowrap px-4 py-3.5">
                     <span class="inline-flex rounded-lg bg-ink px-2 py-0.5 font-display text-[11px] font-extrabold text-white">
@@ -480,7 +487,7 @@ const exportCsv = () => {
 
           <!-- Mobile -->
           <ul class="divide-y divide-black/[0.06] lg:hidden">
-            <li v-for="item in items" :key="item.id" class="p-4">
+            <li v-for="item in paginatedItems" :key="item.id" class="p-4">
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <span class="inline-flex rounded-lg bg-ink px-2 py-0.5 font-display text-[11px] font-extrabold text-white">
@@ -498,6 +505,12 @@ const exportCsv = () => {
               </p>
             </li>
           </ul>
+
+          <AdminPagination
+            v-model:page="currentPage"
+            v-model:per-page="perPage"
+            :total-items="totalItems"
+          />
         </template>
       </section>
     </template>

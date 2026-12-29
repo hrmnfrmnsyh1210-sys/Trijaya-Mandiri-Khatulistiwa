@@ -80,6 +80,13 @@ const { data, pending, error, refresh } = await useFetch<SlipResponse>('/api/adm
 const slip = computed(() => data.value ?? null)
 const drivers = computed(() => slip.value?.drivers ?? [])
 const items = computed(() => slip.value?.items ?? [])
+const {
+  page: currentPage,
+  perPage,
+  totalItems,
+  paginatedItems,
+  startIndex,
+} = useAdminPagination(items, 10)
 const summary = computed(() => slip.value?.summary ?? {
   totalTrips: 0,
   count20: 0,
@@ -411,8 +418,8 @@ const submitEdit = async () => {
             </tr>
           </thead>
           <tbody class="divide-y divide-black/[0.05]">
-            <tr v-for="(item, idx) in items" :key="item.id">
-              <td class="px-5 py-3.5 font-semibold text-ink-soft">{{ idx + 1 }}</td>
+            <tr v-for="(item, idx) in paginatedItems" :key="item.id">
+              <td class="px-5 py-3.5 font-semibold text-ink-soft">{{ startIndex + idx + 1 }}</td>
               <td class="px-4 py-3.5 whitespace-nowrap">
                 <p class="font-bold text-ink">{{ formatDateId(item.loadDate) }}</p>
                 <p class="text-[11px] text-ink-soft">{{ formatDayNameId(item.loadDate) }}</p>
@@ -472,6 +479,12 @@ const submitEdit = async () => {
           </tfoot>
         </table>
       </div>
+      <AdminPagination
+        v-if="items.length"
+        v-model:page="currentPage"
+        v-model:per-page="perPage"
+        :total-items="totalItems"
+      />
     </div>
 
     <!-- Modal Edit Gaji Supir -->
