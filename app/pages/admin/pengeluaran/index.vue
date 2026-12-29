@@ -98,8 +98,7 @@ interface ExpenseForm {
 }
 
 const emptyForm = (): ExpenseForm => {
-  const defaultVehicleId = filterVehicleId.value
-    || String(vehicles.value.find((v) => v.isActive)?.id || vehicles.value[0]?.id || '')
+  const defaultVehicleId = filterVehicleId.value || ''
   const matched = vehicles.value.find((v) => String(v.id) === defaultVehicleId)
   return {
     vehicleId: defaultVehicleId,
@@ -145,7 +144,7 @@ const openCreate = () => {
 const openEdit = (item: VehicleExpenseRecord) => {
   editingId.value = item.id
   Object.assign(form, {
-    vehicleId: String(item.vehicleId),
+    vehicleId: item.vehicleId ? String(item.vehicleId) : '',
     expenseDate: item.expenseDate,
     category: item.category,
     amount: String(item.amount),
@@ -169,7 +168,7 @@ const save = async () => {
   formError.value = ''
   try {
     const payload = {
-      vehicleId: Number(form.vehicleId),
+      vehicleId: form.vehicleId ? Number(form.vehicleId) : null,
       expenseDate: form.expenseDate,
       category: form.category,
       amount: Number(form.amount),
@@ -441,28 +440,8 @@ const categoryPercent = (total: number) => {
         </div>
       </section>
 
-      <!-- Empty / Notice if no vehicles yet -->
-      <div
-        v-if="!vehicles.length && !vehiclesRes.pending.value"
-        class="admin-card mt-5 flex flex-col items-center px-6 py-14 text-center"
-      >
-        <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-soft text-brand">
-          <Truck class="h-6 w-6" :stroke-width="2" />
-        </span>
-        <h2 class="mt-4 font-display text-[19px] font-extrabold tracking-[-0.03em] text-ink">
-          Tambahkan kendaraan terlebih dahulu
-        </h2>
-        <p class="mt-1.5 max-w-md text-[13px] leading-relaxed text-ink-soft">
-          Daftarkan nomor polisi dan nama truk operasional di halaman Armada Kendaraan agar setiap pengeluaran tercatat rapi per unit.
-        </p>
-        <NuxtLink to="/admin/kendaraan" class="admin-btn admin-btn--brand mt-5">
-          <Plus class="h-4 w-4" :stroke-width="2.2" />
-          <span>Tambah Kendaraan Pertama</span>
-        </NuxtLink>
-      </div>
-
       <!-- Loading -->
-      <div v-else-if="pending && !data" class="mt-5 space-y-3">
+      <div v-if="pending && !data" class="mt-5 space-y-3">
         <div v-for="n in 4" :key="n" class="admin-card h-16 animate-pulse bg-white/70" />
       </div>
 
@@ -611,20 +590,11 @@ const categoryPercent = (total: number) => {
       @close="closeModal"
     >
       <form id="expense-form" class="space-y-4" @submit.prevent="save">
-        <div
-          v-if="!vehicles.length"
-          class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] font-semibold text-amber-800"
-        >
-          Belum ada kendaraan terdaftar.
-          <NuxtLink to="/admin/kendaraan" class="underline" @click="modalOpen = false">Tambahkan kendaraan dulu</NuxtLink>
-          sebelum mencatat pengeluaran.
-        </div>
-
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
-            <label for="exp-vehicle" class="admin-label">Kendaraan *</label>
-            <select id="exp-vehicle" v-model="form.vehicleId" class="admin-input" required :disabled="saving || !vehicles.length">
-              <option value="" disabled>Pilih kendaraan...</option>
+            <label for="exp-vehicle" class="admin-label">Kendaraan</label>
+            <select id="exp-vehicle" v-model="form.vehicleId" class="admin-input" :disabled="saving">
+              <option value="">Umum / Tanpa armada</option>
               <option v-for="v in vehicles" :key="v.id" :value="String(v.id)">
                 {{ v.plateNumber }} — {{ v.name }}{{ v.isActive ? '' : ' (Nonaktif)' }}
               </option>
@@ -714,7 +684,7 @@ const categoryPercent = (total: number) => {
       </form>
       <template #footer>
         <button type="button" class="admin-btn admin-btn--soft" :disabled="saving" @click="closeModal">Batal</button>
-        <button type="submit" form="expense-form" class="admin-btn admin-btn--brand" :disabled="saving || !vehicles.length">
+        <button type="submit" form="expense-form" class="admin-btn admin-btn--brand" :disabled="saving">
           {{ saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Simpan Pengeluaran' }}
         </button>
       </template>

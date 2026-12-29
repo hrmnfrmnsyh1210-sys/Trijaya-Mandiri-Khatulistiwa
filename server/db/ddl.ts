@@ -136,7 +136,7 @@ export const DDL_STATEMENTS: string[] = [
 
   `CREATE TABLE IF NOT EXISTS \`vehicle_expenses\` (
     \`id\` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    \`vehicle_id\` INT NOT NULL,
+    \`vehicle_id\` INT NULL DEFAULT NULL,
     \`expense_date\` VARCHAR(10) NOT NULL,
     \`category\` VARCHAR(32) NOT NULL,
     \`amount\` VARCHAR(24) NOT NULL DEFAULT '0',
@@ -219,4 +219,6 @@ export const DDL_STATEMENTS: string[] = [
     \`created_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX \`driver_load_photos_load_id_idx\` (\`load_id\`)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+  `ALTER TABLE \`vehicle_expenses\` MODIFY COLUMN \`vehicle_id\` INT NULL DEFAULT NULL`,
 ]

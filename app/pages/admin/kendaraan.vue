@@ -274,18 +274,18 @@ const confirmDelete = async () => {
             {{ v.notes }}
           </p>
 
-          <div class="mt-auto flex items-center gap-2 border-t border-black/[0.06] pt-4">
+          <div class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] pt-4">
             <NuxtLink
               :to="{ path: '/admin/pengeluaran', query: { vehicleId: String(v.id) } }"
-              class="admin-btn admin-btn--soft admin-btn--sm"
+              class="admin-btn admin-btn--soft admin-btn--sm !px-3"
             >
               <Wallet class="h-3.5 w-3.5" :stroke-width="2.3" /> Riwayat
             </NuxtLink>
-            <div class="ml-auto flex items-center gap-2">
-              <button type="button" class="admin-btn admin-btn--soft admin-btn--sm" @click="openEdit(v)">
+            <div class="flex items-center gap-1.5">
+              <button type="button" class="admin-btn admin-btn--soft admin-btn--sm !px-3" @click="openEdit(v)">
                 <Pencil class="h-3.5 w-3.5" :stroke-width="2.3" /> Edit
               </button>
-              <button type="button" class="admin-btn admin-btn--danger admin-btn--sm" @click="deleteTarget = v">
+              <button type="button" class="admin-btn admin-btn--danger admin-btn--sm !px-3" @click="deleteTarget = v">
                 <Trash2 class="h-3.5 w-3.5" :stroke-width="2.3" /> Hapus
               </button>
             </div>

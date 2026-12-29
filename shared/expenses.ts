@@ -84,7 +84,7 @@ export interface VehicleRecord {
 
 export interface VehicleExpenseRecord {
   id: number
-  vehicleId: number
+  vehicleId: number | null
   vehiclePlateNumber: string
   vehicleName: string
   expenseDate: string

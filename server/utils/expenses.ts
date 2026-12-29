@@ -37,9 +37,9 @@ export function mapExpenseRow(
 ): VehicleExpenseRecord {
   return {
     id: row.id,
-    vehicleId: row.vehicleId,
-    vehiclePlateNumber: vehicle?.plateNumber || '—',
-    vehicleName: vehicle?.name || 'Kendaraan dihapus',
+    vehicleId: row.vehicleId ?? null,
+    vehiclePlateNumber: vehicle?.plateNumber || (row.vehicleId ? '—' : 'Umum'),
+    vehicleName: vehicle?.name || (row.vehicleId ? 'Kendaraan dihapus' : 'Tanpa armada'),
     expenseDate: row.expenseDate,
     category: row.category as ExpenseCategory,
     amount: round2(Number(row.amount) || 0),

@@ -59,7 +59,7 @@ export default defineEventHandler(async (event) => {
 
   const inPeriod = expenseRows
     .filter((row) => String(row.expenseDate || '').startsWith(periodPrefix))
-    .map((row) => mapExpenseRow(row, vehicleMap.get(row.vehicleId)))
+    .map((row) => mapExpenseRow(row, row.vehicleId ? vehicleMap.get(row.vehicleId) : null))
 
   const filtered = inPeriod.filter((item) => {
     if (vehicleIdFilter && Number.isInteger(vehicleIdFilter) && item.vehicleId !== vehicleIdFilter) {
@@ -107,8 +107,9 @@ export default defineEventHandler(async (event) => {
     cat.total = round2(cat.total + item.amount)
     byCategoryMap.set(item.category, cat)
 
-    const veh = byVehicleMap.get(item.vehicleId) || {
-      vehicleId: item.vehicleId,
+    const vehKey = item.vehicleId ?? 0
+    const veh = byVehicleMap.get(vehKey) || {
+      vehicleId: vehKey,
       plateNumber: item.vehiclePlateNumber,
       name: item.vehicleName,
       count: 0,
@@ -116,7 +117,7 @@ export default defineEventHandler(async (event) => {
     }
     veh.count += 1
     veh.total = round2(veh.total + item.amount)
-    byVehicleMap.set(item.vehicleId, veh)
+    byVehicleMap.set(vehKey, veh)
   }
 
   const byCategory = Array.from(byCategoryMap.values()).sort((a, b) => b.total - a.total)

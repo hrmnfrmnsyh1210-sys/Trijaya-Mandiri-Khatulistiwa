@@ -46,7 +46,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const mapped = expenseRows
-    .map((row) => mapExpenseRow(row, vehicleMap.get(row.vehicleId)))
+    .map((row) => mapExpenseRow(row, row.vehicleId ? vehicleMap.get(row.vehicleId) : null))
     .filter((item) => {
       if (vehicleIdFilter && Number.isInteger(vehicleIdFilter) && item.vehicleId !== vehicleIdFilter) {
         return false

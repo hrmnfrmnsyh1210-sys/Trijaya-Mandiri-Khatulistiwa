@@ -367,10 +367,13 @@ export const vehicleSchema = z.object({
 })
 
 export const vehicleExpenseSchema = z.object({
-  vehicleId: z.coerce
-    .number({ invalid_type_error: 'Pilih kendaraan terlebih dahulu' })
-    .int('Kendaraan tidak valid')
-    .positive('Pilih kendaraan terlebih dahulu'),
+  vehicleId: z
+    .union([z.number(), z.string(), z.null(), z.undefined()])
+    .transform((value) => {
+      if (value === null || value === undefined || value === '') return null
+      const num = Number(value)
+      return Number.isInteger(num) && num > 0 ? num : null
+    }),
   expenseDate: isoDateRule,
   category: z.enum(EXPENSE_CATEGORIES, {
     errorMap: () => ({ message: 'Kategori pengeluaran tidak valid' }),

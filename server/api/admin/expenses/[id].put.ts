@@ -15,13 +15,17 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, message: 'Catatan pengeluaran tidak ditemukan.' })
   }
 
-  const [vehicle] = await db
-    .select({ id: vehicles.id, plateNumber: vehicles.plateNumber, name: vehicles.name })
-    .from(vehicles)
-    .where(eq(vehicles.id, data.vehicleId))
-    .limit(1)
-  if (!vehicle) {
-    throw createError({ statusCode: 400, message: 'Kendaraan yang dipilih tidak ditemukan.' })
+  let vehicle: { id: number; plateNumber: string; name: string } | null = null
+  if (data.vehicleId) {
+    const [found] = await db
+      .select({ id: vehicles.id, plateNumber: vehicles.plateNumber, name: vehicles.name })
+      .from(vehicles)
+      .where(eq(vehicles.id, data.vehicleId))
+      .limit(1)
+    if (!found) {
+      throw createError({ statusCode: 400, message: 'Kendaraan yang dipilih tidak ditemukan.' })
+    }
+    vehicle = found
   }
 
   await db

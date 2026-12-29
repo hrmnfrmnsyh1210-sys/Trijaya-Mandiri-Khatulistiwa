@@ -16,6 +16,7 @@ export default defineEventHandler(async () => {
 
   const statsMap = new Map<number, { expenseCount: number; totalExpense: number }>()
   for (const row of expenseRows) {
+    if (!row.vehicleId) continue
     const current = statsMap.get(row.vehicleId) || { expenseCount: 0, totalExpense: 0 }
     current.expenseCount += 1
     current.totalExpense += Number(row.amount) || 0

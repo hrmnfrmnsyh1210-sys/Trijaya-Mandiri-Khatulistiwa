@@ -130,7 +130,7 @@ export const vehicles = mysqlTable('vehicles', {
 
 export const vehicleExpenses = mysqlTable('vehicle_expenses', {
   id: int('id').autoincrement().primaryKey(),
-  vehicleId: int('vehicle_id').notNull(),
+  vehicleId: int('vehicle_id'),
   expenseDate: varchar('expense_date', { length: 10 }).notNull(),
   category: varchar('category', { length: 32 }).notNull(),
   amount: varchar('amount', { length: 24 }).notNull().default('0'),
