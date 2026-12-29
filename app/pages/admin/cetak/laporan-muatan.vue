@@ -41,6 +41,14 @@ const [loadsRes, settingsRes] = await Promise.all([
 const data = computed(() => loadsRes.data.value ?? null)
 const settings = computed(() => settingsRes.data.value ?? null)
 const error = computed(() => loadsRes.error.value || settingsRes.error.value)
+const includePhotos = ref(true)
+
+const itemsWithPhotos = computed(() =>
+  (data.value?.items ?? []).filter((item) => (item.photos?.length || 0) > 0),
+)
+const totalPhotosCount = computed(() =>
+  itemsWithPhotos.value.reduce((sum, item) => sum + item.photos.length, 0),
+)
 
 const periodLabel = computed(() => {
   const from = queryParams.value.dateFrom
@@ -91,6 +99,10 @@ onMounted(() => {
         <span>Kembali ke Daftar Muatan</span>
       </NuxtLink>
       <div class="cetak-toolbar-actions">
+        <label v-if="data && totalPhotosCount > 0" class="cetak-toggle">
+          <input v-model="includePhotos" type="checkbox" />
+          <span>Sertakan Foto Bukti ({{ totalPhotosCount }})</span>
+        </label>
         <button v-if="data" type="button" class="cetak-btn" @click="printPage">
           <Printer class="h-4 w-4" :stroke-width="2.2" />
           <span>Cetak / Simpan PDF</span>
@@ -204,6 +216,7 @@ onMounted(() => {
                 <th class="col-size">Feet</th>
                 <th>Tujuan &amp; No. Kontainer</th>
                 <th>Catatan</th>
+                <th v-if="includePhotos" class="col-proof">Bukti</th>
               </tr>
             </thead>
             <tbody>
@@ -223,14 +236,53 @@ onMounted(() => {
                   <span v-if="item.containerNo" class="sub-muted"> · {{ item.containerNo }}</span>
                 </td>
                 <td>{{ item.notes || '—' }}</td>
+                <td v-if="includePhotos" class="center">
+                  <div v-if="item.photos?.length" class="tbl-thumbs">
+                    <img
+                      v-for="photo in item.photos.slice(0, 2)"
+                      :key="photo.id"
+                      :src="photo.photoUrl"
+                      :alt="photo.fileName || 'Bukti'"
+                      class="tbl-thumb"
+                    />
+                    <span v-if="item.photos.length > 2" class="tbl-thumb-more">+{{ item.photos.length - 2 }}</span>
+                  </div>
+                  <span v-else class="sub-muted">—</span>
+                </td>
               </tr>
             </tbody>
             <tfoot>
               <tr class="total-row">
-                <td colspan="6" class="right">Total Muatan: {{ data.summary.totalTrips }} rit</td>
+                <td :colspan="includePhotos ? 7 : 6" class="right">Total Muatan: {{ data.summary.totalTrips }} rit</td>
               </tr>
             </tfoot>
           </table>
+        </section>
+
+        <!-- Lampiran Foto Bukti Kontainer -->
+        <section v-if="includePhotos && itemsWithPhotos.length" class="section-block proof-appendix">
+          <h3 class="section-title">Lampiran Foto Bukti Kontainer ({{ totalPhotosCount }} Foto)</h3>
+          <div class="proof-groups">
+            <div v-for="item in itemsWithPhotos" :key="`proof-${item.id}`" class="proof-group">
+              <div class="proof-group-head">
+                <div>
+                  <strong>{{ item.driverName }}</strong>
+                  <span v-if="item.vehiclePlateNumber" class="sub-muted"> · {{ item.vehiclePlateNumber }}</span>
+                  <span> — {{ item.containerSize }} {{ item.destination }}</span>
+                  <span v-if="item.containerNo" class="proof-cont">({{ item.containerNo }})</span>
+                </div>
+                <span class="proof-date">
+                  {{ formatDateShort(item.loadDate) }} · {{ item.photos.length }} foto
+                </span>
+              </div>
+              <div class="proof-grid">
+                <figure v-for="photo in item.photos" :key="photo.id" class="proof-card">
+                  <img :src="photo.photoUrl" :alt="photo.fileName || 'Bukti kontainer'" class="proof-img" />
+                  <figcaption v-if="photo.caption" class="proof-cap">{{ photo.caption }}</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
         </section>
 
         <div class="signature signature-right">
@@ -287,7 +339,22 @@ onMounted(() => {
   color: var(--brand-deep);
   text-decoration: none;
 }
-.cetak-toolbar-actions { display: flex; align-items: center; gap: 8px; }
+.cetak-toolbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cetak-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid rgba(0, 66, 37, 0.16);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--brand-deep);
+  cursor: pointer;
+}
+.cetak-toggle input { accent-color: var(--brand); }
 .cetak-btn {
   display: inline-flex;
   align-items: center;
@@ -500,9 +567,77 @@ onMounted(() => {
 .col-count { width: 38px; }
 .col-date { width: 92px; }
 .col-size { width: 42px; }
+.col-proof { width: 82px; }
 .col-status { width: 84px; }
 .col-money { width: 88px; text-align: right; }
 .sub-muted { color: var(--muted); font-size: 9.5px; }
+
+.tbl-thumbs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.tbl-thumb {
+  width: 26px;
+  height: 26px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid #d9e9de;
+}
+.tbl-thumb-more {
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--brand-dark);
+  padding: 0 2px;
+}
+
+.proof-appendix { margin-top: 16px; }
+.proof-groups { display: grid; gap: 12px; }
+.proof-group {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  background: #fafcfa;
+  break-inside: avoid;
+}
+.proof-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 7px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #e3efe6;
+  font-size: 11px;
+}
+.proof-cont { font-weight: 700; color: var(--brand-deep); margin-left: 4px; }
+.proof-date { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.proof-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.proof-card {
+  margin: 0;
+  border: 1px solid #e3efe6;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+  break-inside: avoid;
+}
+.proof-img {
+  display: block;
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+}
+.proof-cap {
+  padding: 4px 6px;
+  font-size: 9px;
+  color: var(--muted);
+  border-top: 1px solid #eef4ef;
+}
 
 .st-badge {
   display: inline-block;
