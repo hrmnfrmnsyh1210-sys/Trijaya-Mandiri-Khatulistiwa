@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   Container,
+  Pencil,
   Printer,
   RefreshCw,
   User,
@@ -13,11 +14,14 @@ import { formatDateId, formatRupiah } from '#shared/documents'
 import { currentMonthIso } from '#shared/expenses'
 import {
   CONTAINER_SIZE_BADGE_CLASSES,
+  CONTAINER_SIZES,
   formatDayNameId,
   LOAD_PAYMENT_STATUS_BADGE_CLASSES,
   LOAD_PAYMENT_STATUS_LABELS,
   LOAD_PAYMENT_STATUSES,
+  type ContainerSize,
   type DriverLoadRecord,
+  type LoadPaymentStatus,
 } from '#shared/loads'
 
 useHead({ title: 'Slip Gaji Supir · Admin Trijaya Mandiri' })
@@ -126,6 +130,96 @@ const setThisWeek = () => {
   filterMode.value = 'range'
   filterDateFrom.value = toIso(monday)
   filterDateTo.value = toIso(sunday)
+}
+
+/* ---------------- Edit Gaji & Status per Baris ---------------- */
+const togglingId = ref<number | null>(null)
+const toggleItemStatus = async (item: DriverLoadRecord) => {
+  if (togglingId.value) return
+  togglingId.value = item.id
+  const nextStatus: LoadPaymentStatus = item.paymentStatus === 'dibayar' ? 'belum_dibayar' : 'dibayar'
+  try {
+    await $fetch('/api/admin/loads/mark-paid', {
+      method: 'POST',
+      body: { ids: [item.id], paymentStatus: nextStatus },
+    })
+    toast.success(
+      nextStatus === 'dibayar'
+        ? `Gaji ${item.driverName} (${item.destination}) ditandai Sudah Dibayar.`
+        : 'Status gaji dikembalikan ke Belum Dibayar.',
+    )
+    await refresh()
+  } catch (err: any) {
+    toast.error(err?.data?.message || 'Gagal mengubah status pembayaran.')
+  } finally {
+    togglingId.value = null
+  }
+}
+
+const editModalOpen = ref(false)
+const editingId = ref<number | null>(null)
+const savingEdit = ref(false)
+const editError = ref('')
+const editForm = reactive({
+  loadDate: '',
+  driverName: '',
+  containerSize: '20"' as ContainerSize,
+  destination: '',
+  containerNo: '',
+  vehicleId: null as number | null,
+  driverFee: '',
+  paymentStatus: 'belum_dibayar' as LoadPaymentStatus,
+  notes: '',
+})
+
+const parseFeeNumber = (value: string): number => {
+  const cleaned = String(value || '').replace(/[^\d.,]/g, '').replace(/\./g, '').replace(',', '.')
+  const num = Number(cleaned)
+  return Number.isFinite(num) && num >= 0 ? num : 0
+}
+
+const openEditModal = (item: DriverLoadRecord) => {
+  editingId.value = item.id
+  editForm.loadDate = item.loadDate
+  editForm.driverName = item.driverName
+  editForm.containerSize = item.containerSize
+  editForm.destination = item.destination
+  editForm.containerNo = item.containerNo
+  editForm.vehicleId = item.vehicleId
+  editForm.driverFee = String(item.driverFee || 0)
+  editForm.paymentStatus = item.paymentStatus
+  editForm.notes = item.notes
+  editError.value = ''
+  editModalOpen.value = true
+}
+
+const submitEdit = async () => {
+  if (!editingId.value || savingEdit.value) return
+  editError.value = ''
+  savingEdit.value = true
+  try {
+    await $fetch(`/api/admin/loads/${editingId.value}`, {
+      method: 'PUT',
+      body: {
+        loadDate: editForm.loadDate,
+        driverName: editForm.driverName.trim(),
+        containerSize: editForm.containerSize,
+        destination: editForm.destination.trim(),
+        containerNo: editForm.containerNo.trim(),
+        vehicleId: editForm.vehicleId,
+        driverFee: parseFeeNumber(editForm.driverFee),
+        paymentStatus: editForm.paymentStatus,
+        notes: editForm.notes.trim(),
+      },
+    })
+    toast.success('Gaji supir berhasil diperbarui.')
+    editModalOpen.value = false
+    await refresh()
+  } catch (err: any) {
+    editError.value = err?.data?.message || 'Gagal memperbarui gaji supir.'
+  } finally {
+    savingEdit.value = false
+  }
 }
 </script>
 
@@ -312,7 +406,8 @@ const setThisWeek = () => {
               <th class="px-4 py-3.5">Feet</th>
               <th class="px-4 py-3.5">Tujuan</th>
               <th class="px-4 py-3.5 text-center">Status</th>
-              <th class="px-5 py-3.5 text-right">Biaya Supir</th>
+              <th class="px-4 py-3.5 text-right">Biaya Supir</th>
+              <th class="px-5 py-3.5 text-right">Aksi</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-black/[0.05]">
@@ -338,15 +433,29 @@ const setThisWeek = () => {
                 </p>
               </td>
               <td class="px-4 py-3.5 text-center whitespace-nowrap">
-                <span
-                  class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold"
+                <button
+                  type="button"
+                  class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold transition hover:opacity-80"
                   :class="LOAD_PAYMENT_STATUS_BADGE_CLASSES[item.paymentStatus]"
+                  :disabled="togglingId === item.id"
+                  title="Klik untuk ubah status pembayaran"
+                  @click="toggleItemStatus(item)"
                 >
                   {{ LOAD_PAYMENT_STATUS_LABELS[item.paymentStatus] }}
-                </span>
+                </button>
               </td>
-              <td class="px-5 py-3.5 text-right font-extrabold whitespace-nowrap text-ink">
+              <td class="px-4 py-3.5 text-right font-extrabold whitespace-nowrap text-ink">
                 {{ formatRupiah(item.driverFee) }}
+              </td>
+              <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                <button
+                  type="button"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#eef4ef] text-ink-soft transition hover:bg-brand hover:text-white"
+                  title="Edit Gaji Supir"
+                  @click="openEditModal(item)"
+                >
+                  <Pencil class="h-3.5 w-3.5" />
+                </button>
               </td>
             </tr>
           </tbody>
@@ -355,14 +464,108 @@ const setThisWeek = () => {
               <td :colspan="!selectedDriver ? 6 : 5" class="px-5 py-4 text-right text-[13px] font-extrabold uppercase tracking-[0.08em] text-ink">
                 Total Gaji Diterima
               </td>
-              <td class="px-5 py-4 text-right font-display text-[19px] font-extrabold whitespace-nowrap text-brand-dark">
+              <td class="px-4 py-4 text-right font-display text-[19px] font-extrabold whitespace-nowrap text-brand-dark">
                 {{ formatRupiah(summary.totalFee) }}
               </td>
+              <td />
             </tr>
           </tfoot>
         </table>
       </div>
     </div>
+
+    <!-- Modal Edit Gaji Supir -->
+    <AdminModal
+      :open="editModalOpen"
+      title="Edit Gaji Supir"
+      description="Atur nominal gaji supir dan status pembayarannya untuk muatan ini."
+      size="md"
+      @close="editModalOpen = false"
+    >
+      <div v-if="editError" class="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[12.5px] font-medium text-red-700">
+        {{ editError }}
+      </div>
+      <form id="edit-slip-form" class="space-y-3.5" @submit.prevent="submitEdit">
+        <div class="rounded-2xl bg-[#f8faf8] p-3.5 text-[12.5px]">
+          <p class="font-extrabold text-ink">{{ editForm.driverName }} · {{ editForm.containerSize }} {{ editForm.destination }}</p>
+          <p class="mt-0.5 text-ink-soft">
+            {{ formatDateId(editForm.loadDate) }} ({{ formatDayNameId(editForm.loadDate) }})
+            <span v-if="editForm.containerNo"> · {{ editForm.containerNo }}</span>
+          </p>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="block">
+            <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Biaya Supir (Rp) *</span>
+            <input
+              v-model="editForm.driverFee"
+              type="text"
+              inputmode="numeric"
+              class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[14px] font-extrabold text-ink outline-none focus:border-brand focus:bg-white"
+              placeholder="Contoh: 1500000"
+            />
+          </label>
+          <label class="block">
+            <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Status Bayar</span>
+            <select
+              v-model="editForm.paymentStatus"
+              class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[13px] font-bold text-ink outline-none focus:border-brand focus:bg-white"
+            >
+              <option v-for="status in LOAD_PAYMENT_STATUSES" :key="status" :value="status">
+                {{ LOAD_PAYMENT_STATUS_LABELS[status] }}
+              </option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-3">
+          <label class="block">
+            <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Ukuran Feet</span>
+            <select
+              v-model="editForm.containerSize"
+              class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[13px] font-bold text-ink outline-none focus:border-brand focus:bg-white"
+            >
+              <option v-for="size in CONTAINER_SIZES" :key="size" :value="size">{{ size }}</option>
+            </select>
+          </label>
+          <label class="block sm:col-span-2">
+            <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Tujuan</span>
+            <input
+              v-model="editForm.destination"
+              type="text"
+              class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[13px] font-semibold text-ink outline-none focus:border-brand focus:bg-white"
+            />
+          </label>
+        </div>
+
+        <label class="block">
+          <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Catatan</span>
+          <textarea
+            v-model="editForm.notes"
+            rows="2"
+            class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[13px] text-ink outline-none focus:border-brand focus:bg-white"
+            placeholder="Catatan tambahan..."
+          />
+        </label>
+      </form>
+      <template #footer>
+        <button
+          type="button"
+          class="rounded-full border border-black/10 bg-white px-5 py-2.5 text-[12.5px] font-bold text-ink-soft"
+          @click="editModalOpen = false"
+        >
+          Batal
+        </button>
+        <button
+          type="submit"
+          form="edit-slip-form"
+          class="rounded-full bg-brand px-6 py-2.5 text-[12.5px] font-bold text-white hover:bg-brand-dark disabled:opacity-60"
+          :disabled="savingEdit"
+        >
+          {{ savingEdit ? 'Menyimpan...' : 'Simpan Gaji' }}
+        </button>
+      </template>
+    </AdminModal>
 
     <AdminConfirm
       :open="confirmMarkPaidOpen"

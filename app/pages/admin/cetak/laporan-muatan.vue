@@ -5,14 +5,11 @@ import {
   BULAN_INDONESIA,
   formatDateId,
   formatDateShort,
-  formatRupiah,
   todayIso,
 } from '#shared/documents'
 import {
   formatDayNameId,
-  LOAD_PAYMENT_STATUS_LABELS,
   type DriverLoadListResponse,
-  type LoadPaymentStatus,
 } from '#shared/loads'
 
 definePageMeta({ layout: false, middleware: 'auth' })
@@ -27,7 +24,6 @@ const queryParams = computed(() => {
     params.month = route.query.month
   }
   if (typeof route.query.driver === 'string' && route.query.driver) params.driver = route.query.driver
-  if (typeof route.query.status === 'string' && route.query.status) params.status = route.query.status
   if (typeof route.query.search === 'string' && route.query.search) params.search = route.query.search
   return params
 })
@@ -61,13 +57,7 @@ const periodLabel = computed(() => {
 })
 
 const filterMetaLabel = computed(() => {
-  const parts: string[] = []
-  parts.push(queryParams.value.driver ? `Supir: ${queryParams.value.driver}` : 'Semua Supir')
-  const st = queryParams.value.status as LoadPaymentStatus | undefined
-  if (st && st in LOAD_PAYMENT_STATUS_LABELS) {
-    parts.push(`Status: ${LOAD_PAYMENT_STATUS_LABELS[st]}`)
-  }
-  return parts.join(' · ')
+  return queryParams.value.driver ? `Supir: ${queryParams.value.driver}` : 'Semua Supir'
 })
 
 const backTo = computed(() => {
@@ -83,7 +73,7 @@ const printPage = () => {
 }
 
 useHead({
-  title: computed(() => `Laporan Muatan & Gaji Supir ${periodLabel.value} · TJMK`),
+  title: computed(() => `Laporan Muatan ${periodLabel.value} · TJMK`),
 })
 
 onMounted(() => {
@@ -138,8 +128,8 @@ onMounted(() => {
         <!-- Hero banner -->
         <section class="rep-hero">
           <div>
-            <p class="rep-eyebrow">Rekapitulasi Muatan &amp; Biaya Supir</p>
-            <h2 class="rep-title">LAPORAN MUATAN SUPIR</h2>
+            <p class="rep-eyebrow">Rekapitulasi Pengiriman Kontainer</p>
+            <h2 class="rep-title">LAPORAN MUATAN</h2>
           </div>
           <div class="rep-hero-side">
             <p class="rep-period">{{ periodLabel }}</p>
@@ -150,27 +140,25 @@ onMounted(() => {
 
         <!-- Ringkasan -->
         <section class="kpi-grid">
-          <div class="kpi-card">
+          <div class="kpi-card kpi-card--green">
             <p class="kpi-label">Total Muatan</p>
             <p class="kpi-value">{{ data.summary.totalTrips }} rit</p>
-            <p class="kpi-sub">
-              {{ data.summary.count20 }}× 20" · {{ data.summary.count40 }}× 40"{{ data.summary.count45 ? ` · ${data.summary.count45}× 45"` : '' }}
-            </p>
+            <p class="kpi-sub">{{ data.byDriver.length }} supir bertugas</p>
           </div>
           <div class="kpi-card">
-            <p class="kpi-label">Total Biaya Supir</p>
-            <p class="kpi-value">{{ formatRupiah(data.summary.totalFee) }}</p>
-            <p class="kpi-sub">Seluruh muatan</p>
+            <p class="kpi-label">Kontainer 20"</p>
+            <p class="kpi-value">{{ data.summary.count20 }} rit</p>
+            <p class="kpi-sub">20 Feet</p>
           </div>
-          <div class="kpi-card kpi-card--amber">
-            <p class="kpi-label">Belum Dibayar</p>
-            <p class="kpi-value">{{ formatRupiah(data.summary.unpaidFee) }}</p>
-            <p class="kpi-sub">{{ data.summary.unpaidCount }} muatan</p>
+          <div class="kpi-card">
+            <p class="kpi-label">Kontainer 40"</p>
+            <p class="kpi-value">{{ data.summary.count40 }} rit</p>
+            <p class="kpi-sub">40 Feet</p>
           </div>
-          <div class="kpi-card kpi-card--green">
-            <p class="kpi-label">Sudah Dibayar</p>
-            <p class="kpi-value">{{ formatRupiah(data.summary.paidFee) }}</p>
-            <p class="kpi-sub">{{ data.summary.paidCount }} muatan</p>
+          <div class="kpi-card">
+            <p class="kpi-label">Kontainer 45"</p>
+            <p class="kpi-value">{{ data.summary.count45 }} rit</p>
+            <p class="kpi-sub">45 Feet</p>
           </div>
         </section>
 
@@ -182,26 +170,20 @@ onMounted(() => {
               <tr>
                 <th class="col-no">No</th>
                 <th>Nama Supir</th>
-                <th class="col-count">Rit</th>
+                <th class="col-count">Total Rit</th>
                 <th class="col-count">20"</th>
                 <th class="col-count">40"</th>
-                <th v-if="data.summary.count45 > 0" class="col-count">45"</th>
-                <th class="col-money">Belum Bayar</th>
-                <th class="col-money">Sudah Bayar</th>
-                <th class="col-money">Total Biaya</th>
+                <th class="col-count">45"</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="(drv, idx) in data.byDriver" :key="drv.driverName">
                 <td class="center">{{ idx + 1 }}</td>
                 <td><strong>{{ drv.driverName }}</strong></td>
-                <td class="center">{{ drv.totalTrips }}</td>
+                <td class="center"><strong>{{ drv.totalTrips }}</strong></td>
                 <td class="center">{{ drv.count20 }}</td>
                 <td class="center">{{ drv.count40 }}</td>
-                <td v-if="data.summary.count45 > 0" class="center">{{ drv.count45 }}</td>
-                <td class="right nowrap">{{ formatRupiah(drv.unpaidFee) }}</td>
-                <td class="right nowrap">{{ formatRupiah(drv.paidFee) }}</td>
-                <td class="right nowrap"><strong>{{ formatRupiah(drv.totalFee) }}</strong></td>
+                <td class="center">{{ drv.count45 }}</td>
               </tr>
             </tbody>
           </table>
@@ -218,11 +200,10 @@ onMounted(() => {
               <tr>
                 <th class="col-no">No</th>
                 <th class="col-date">Tanggal</th>
-                <th>Supir</th>
+                <th>Supir &amp; Armada</th>
                 <th class="col-size">Feet</th>
                 <th>Tujuan &amp; No. Kontainer</th>
-                <th class="col-status">Status</th>
-                <th class="col-money">Biaya Supir</th>
+                <th>Catatan</th>
               </tr>
             </thead>
             <tbody>
@@ -240,20 +221,13 @@ onMounted(() => {
                 <td>
                   {{ item.destination }}
                   <span v-if="item.containerNo" class="sub-muted"> · {{ item.containerNo }}</span>
-                  <span v-if="item.notes" class="sub-muted"> ({{ item.notes }})</span>
                 </td>
-                <td class="center nowrap">
-                  <span class="st-badge" :class="`st-${item.paymentStatus}`">
-                    {{ LOAD_PAYMENT_STATUS_LABELS[item.paymentStatus] || item.paymentStatus }}
-                  </span>
-                </td>
-                <td class="right nowrap">{{ formatRupiah(item.driverFee) }}</td>
+                <td>{{ item.notes || '—' }}</td>
               </tr>
             </tbody>
             <tfoot>
               <tr class="total-row">
-                <td colspan="6" class="right">Total Biaya Supir ({{ data.summary.totalTrips }} rit)</td>
-                <td class="right nowrap">{{ formatRupiah(data.summary.totalFee) }}</td>
+                <td colspan="6" class="right">Total Muatan: {{ data.summary.totalTrips }} rit</td>
               </tr>
             </tfoot>
           </table>

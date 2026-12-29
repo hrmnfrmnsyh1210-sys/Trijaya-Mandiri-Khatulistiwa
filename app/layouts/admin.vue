@@ -53,7 +53,7 @@ const navSections = [
   {
     title: 'Operasional & Armada',
     items: [
-      { label: 'Muatan & Gaji Supir', to: '/admin/muatan', icon: ClipboardList },
+      { label: 'Muatan', to: '/admin/muatan', icon: ClipboardList },
       { label: 'Slip Gaji Supir', to: '/admin/muatan/slip', icon: FileSpreadsheet },
       { label: 'Bukti Kontainer', to: '/admin/bukti-kontainer', icon: Camera },
       { label: 'Pengeluaran Kendaraan', to: '/admin/pengeluaran', icon: Wallet },

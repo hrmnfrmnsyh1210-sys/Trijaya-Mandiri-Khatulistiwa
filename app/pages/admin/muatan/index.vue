@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import {
   Camera,
-  CheckCircle2,
   ClipboardPaste,
-  Clock,
   Container,
   ExternalLink,
   FileSpreadsheet,
@@ -17,18 +15,14 @@ import {
   Search,
   Trash2,
   User,
-  Wallet,
   X,
 } from 'lucide-vue-next'
-import { formatDateId, formatRupiah, todayIso } from '#shared/documents'
+import { formatDateId, todayIso } from '#shared/documents'
 import { currentMonthIso, type VehicleRecord } from '#shared/expenses'
 import {
   CONTAINER_SIZE_BADGE_CLASSES,
   CONTAINER_SIZES,
   formatDayNameId,
-  LOAD_PAYMENT_STATUS_BADGE_CLASSES,
-  LOAD_PAYMENT_STATUS_LABELS,
-  LOAD_PAYMENT_STATUSES,
   parseWaLoadText,
   type ContainerSize,
   type DriverLoadListResponse,
@@ -37,7 +31,7 @@ import {
   type LoadPaymentStatus,
 } from '#shared/loads'
 
-useHead({ title: 'Muatan & Gaji Supir · Admin Trijaya Mandiri' })
+useHead({ title: 'Muatan · Admin Trijaya Mandiri' })
 definePageMeta({ layout: 'admin', middleware: 'auth' })
 
 const toast = useAdminToast()
@@ -46,7 +40,6 @@ const filterMonth = ref(currentMonthIso())
 const filterDateFrom = ref('')
 const filterDateTo = ref('')
 const filterDriver = ref('')
-const filterStatus = ref('')
 const search = ref('')
 
 const queryParams = computed(() => {
@@ -58,7 +51,6 @@ const queryParams = computed(() => {
     params.month = filterMonth.value
   }
   if (filterDriver.value) params.driver = filterDriver.value
-  if (filterStatus.value) params.status = filterStatus.value
   if (search.value.trim()) params.search = search.value.trim()
   return params
 })
@@ -106,7 +98,6 @@ const hasActiveFilter = computed(() =>
     || filterDateFrom.value
     || filterDateTo.value
     || filterDriver.value
-    || filterStatus.value
     || search.value.trim(),
   ),
 )
@@ -116,7 +107,6 @@ const resetFilters = () => {
   filterDateFrom.value = ''
   filterDateTo.value = ''
   filterDriver.value = ''
-  filterStatus.value = ''
   search.value = ''
 }
 
@@ -139,7 +129,6 @@ interface DraftLoadRow {
   driverName: string
   containerSize: ContainerSize
   destination: string
-  driverFee: string
   containerNo: string
   vehicleId: string
   notes: string
@@ -149,7 +138,6 @@ const emptyDraftRow = (driverName = ''): DraftLoadRow => ({
   driverName,
   containerSize: '20"',
   destination: '',
-  driverFee: '',
   containerNo: '',
   vehicleId: '',
   notes: '',
@@ -158,7 +146,6 @@ const emptyDraftRow = (driverName = ''): DraftLoadRow => ({
 const createModalOpen = ref(false)
 const createTab = ref<'rows' | 'paste'>('rows')
 const createDate = ref(todayIso())
-const createPaymentStatus = ref<LoadPaymentStatus>('belum_dibayar')
 const draftRows = ref<DraftLoadRow[]>([emptyDraftRow()])
 const waRawText = ref('')
 const savingCreate = ref(false)
@@ -167,7 +154,6 @@ const createError = ref('')
 const openCreateModal = (tab: 'rows' | 'paste' = 'rows') => {
   createTab.value = tab
   createDate.value = todayIso()
-  createPaymentStatus.value = 'belum_dibayar'
   draftRows.value = [emptyDraftRow(filterDriver.value || '')]
   waRawText.value = ''
   createError.value = ''
@@ -195,23 +181,12 @@ const applyWaParse = () => {
     driverName: row.driverName,
     containerSize: row.containerSize,
     destination: row.destination,
-    driverFee: '',
     containerNo: '',
     vehicleId: '',
     notes: '',
   }))
   createTab.value = 'rows'
-  toast.success(`${parsed.length} muatan berhasil diurai. Lengkapi biaya supir lalu simpan.`)
-}
-
-const draftTotalFee = computed(() =>
-  draftRows.value.reduce((sum, row) => sum + (Number(String(row.driverFee).replace(/[^\d.]/g, '')) || 0), 0),
-)
-
-const parseFeeNumber = (value: string): number => {
-  const cleaned = String(value || '').replace(/[^\d.,]/g, '').replace(/\./g, '').replace(',', '.')
-  const num = Number(cleaned)
-  return Number.isFinite(num) && num >= 0 ? num : 0
+  toast.success(`${parsed.length} muatan berhasil diurai. Cek lalu simpan.`)
 }
 
 const submitCreate = async () => {
@@ -228,8 +203,8 @@ const submitCreate = async () => {
       destination: row.destination.trim(),
       containerNo: row.containerNo.trim(),
       vehicleId: row.vehicleId ? Number(row.vehicleId) : null,
-      driverFee: parseFeeNumber(row.driverFee),
-      paymentStatus: createPaymentStatus.value,
+      driverFee: 0,
+      paymentStatus: 'belum_dibayar' as LoadPaymentStatus,
       notes: row.notes.trim(),
     }))
     .filter((row) => row.driverName || row.destination)
@@ -272,7 +247,7 @@ const editForm = reactive({
   destination: '',
   containerNo: '',
   vehicleId: '',
-  driverFee: '',
+  driverFee: 0,
   paymentStatus: 'belum_dibayar' as LoadPaymentStatus,
   notes: '',
 })
@@ -285,7 +260,7 @@ const openEditModal = (item: DriverLoadRecord) => {
   editForm.destination = item.destination
   editForm.containerNo = item.containerNo
   editForm.vehicleId = item.vehicleId ? String(item.vehicleId) : ''
-  editForm.driverFee = String(item.driverFee || 0)
+  editForm.driverFee = item.driverFee || 0
   editForm.paymentStatus = item.paymentStatus
   editForm.notes = item.notes
   editPhotos.value = [...(item.photos || [])]
@@ -307,7 +282,7 @@ const submitEdit = async () => {
         destination: editForm.destination.trim(),
         containerNo: editForm.containerNo.trim(),
         vehicleId: editForm.vehicleId ? Number(editForm.vehicleId) : null,
-        driverFee: parseFeeNumber(editForm.driverFee),
+        driverFee: editForm.driverFee,
         paymentStatus: editForm.paymentStatus,
         notes: editForm.notes.trim(),
       },
@@ -481,30 +456,6 @@ const confirmDeletePhoto = async () => {
   }
 }
 
-/* Toggle status bayar cepat */
-const togglingId = ref<number | null>(null)
-const togglePaymentStatus = async (item: DriverLoadRecord) => {
-  if (togglingId.value) return
-  togglingId.value = item.id
-  const nextStatus: LoadPaymentStatus = item.paymentStatus === 'dibayar' ? 'belum_dibayar' : 'dibayar'
-  try {
-    await $fetch('/api/admin/loads/mark-paid', {
-      method: 'POST',
-      body: { ids: [item.id], paymentStatus: nextStatus },
-    })
-    toast.success(
-      nextStatus === 'dibayar'
-        ? `Muatan ${item.driverName} (${item.destination}) ditandai Sudah Dibayar.`
-        : `Status dikembalikan ke Belum Dibayar.`,
-    )
-    await refresh()
-  } catch (err: any) {
-    toast.error(err?.data?.message || 'Gagal mengubah status pembayaran.')
-  } finally {
-    togglingId.value = null
-  }
-}
-
 /* Hapus */
 const deleteTarget = ref<DriverLoadRecord | null>(null)
 const deleting = ref(false)
@@ -535,8 +486,8 @@ const pdfReportUrl = computed(() => {
   <div>
     <AdminPageHeader
       eyebrow="Operasional & Armada"
-      title="Muatan & Gaji Supir"
-      description="Catat daftar muatan harian beserta ukuran feet kontainer, tujuan, dan biaya supir untuk langsung dicetak menjadi slip gaji."
+      title="Catatan Muatan"
+      description="Catat daftar muatan harian beserta ukuran feet kontainer, tujuan, dan foto bukti kontainer. Untuk pengaturan & edit gaji, gunakan menu Slip Gaji Supir."
     >
       <template #actions>
         <button
@@ -570,7 +521,7 @@ const pdfReportUrl = computed(() => {
       <option v-for="name in drivers" :key="name" :value="name" />
     </datalist>
 
-    <!-- Kartu Ringkasan -->
+    <!-- Kartu Ringkasan Muatan -->
     <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <div class="rounded-[24px] border border-black/[0.06] bg-white p-5">
         <div class="flex items-center justify-between text-ink-soft">
@@ -580,42 +531,40 @@ const pdfReportUrl = computed(() => {
         <p class="mt-3 font-display text-[28px] font-extrabold leading-none tracking-[-0.04em] text-ink">
           {{ summary.totalTrips }} <span class="text-[14px] font-bold text-ink-soft">rit</span>
         </p>
-        <p class="mt-2 text-[12px] text-ink-soft">
-          {{ summary.count20 }}× 20" · {{ summary.count40 }}× 40"<span v-if="summary.count45"> · {{ summary.count45 }}× 45"</span>
-        </p>
+        <p class="mt-2 text-[12px] text-ink-soft">{{ byDriver.length }} supir bertugas</p>
       </div>
 
       <div class="rounded-[24px] border border-black/[0.06] bg-white p-5">
-        <div class="flex items-center justify-between text-ink-soft">
-          <span class="text-[11px] font-extrabold uppercase tracking-[0.14em]">Total Biaya Supir</span>
-          <Wallet class="h-4 w-4 text-brand" />
+        <div class="flex items-center justify-between text-[#1c6293]">
+          <span class="text-[11px] font-extrabold uppercase tracking-[0.14em]">Kontainer 20"</span>
+          <Container class="h-4 w-4" />
         </div>
-        <p class="mt-3 font-display text-[24px] font-extrabold leading-none tracking-[-0.03em] text-ink">
-          {{ formatRupiah(summary.totalFee) }}
+        <p class="mt-3 font-display text-[28px] font-extrabold leading-none tracking-[-0.03em] text-ink">
+          {{ summary.count20 }} <span class="text-[14px] font-bold text-ink-soft">rit</span>
         </p>
-        <p class="mt-2 text-[12px] text-ink-soft">Sesuai filter aktif</p>
+        <p class="mt-2 text-[12px] text-ink-soft">Ukuran 20 Feet</p>
       </div>
 
       <div class="rounded-[24px] border border-black/[0.06] bg-white p-5">
         <div class="flex items-center justify-between text-[#9a5b00]">
-          <span class="text-[11px] font-extrabold uppercase tracking-[0.14em]">Belum Dibayar</span>
-          <Clock class="h-4 w-4" />
+          <span class="text-[11px] font-extrabold uppercase tracking-[0.14em]">Kontainer 40"</span>
+          <Container class="h-4 w-4" />
         </div>
-        <p class="mt-3 font-display text-[24px] font-extrabold leading-none tracking-[-0.03em] text-[#9a5b00]">
-          {{ formatRupiah(summary.unpaidFee) }}
+        <p class="mt-3 font-display text-[28px] font-extrabold leading-none tracking-[-0.03em] text-ink">
+          {{ summary.count40 }} <span class="text-[14px] font-bold text-ink-soft">rit</span>
         </p>
-        <p class="mt-2 text-[12px] text-ink-soft">{{ summary.unpaidCount }} muatan</p>
+        <p class="mt-2 text-[12px] text-ink-soft">Ukuran 40 Feet</p>
       </div>
 
       <div class="rounded-[24px] border border-black/[0.06] bg-white p-5">
-        <div class="flex items-center justify-between text-brand-dark">
-          <span class="text-[11px] font-extrabold uppercase tracking-[0.14em]">Sudah Dibayar</span>
-          <CheckCircle2 class="h-4 w-4 text-brand" />
+        <div class="flex items-center justify-between text-[#7a338c]">
+          <span class="text-[11px] font-extrabold uppercase tracking-[0.14em]">Kontainer 45"</span>
+          <Container class="h-4 w-4" />
         </div>
-        <p class="mt-3 font-display text-[24px] font-extrabold leading-none tracking-[-0.03em] text-brand-dark">
-          {{ formatRupiah(summary.paidFee) }}
+        <p class="mt-3 font-display text-[28px] font-extrabold leading-none tracking-[-0.03em] text-ink">
+          {{ summary.count45 }} <span class="text-[14px] font-bold text-ink-soft">rit</span>
         </p>
-        <p class="mt-2 text-[12px] text-ink-soft">{{ summary.paidCount }} muatan</p>
+        <p class="mt-2 text-[12px] text-ink-soft">Ukuran 45 Feet</p>
       </div>
     </div>
 
@@ -623,53 +572,39 @@ const pdfReportUrl = computed(() => {
     <div v-if="byDriver.length" class="mb-6">
       <div class="mb-3 flex items-center justify-between">
         <h2 class="text-[12px] font-extrabold uppercase tracking-[0.16em] text-ink-soft">
-          Rekap per Supir
+          Rekap Muatan per Supir
         </h2>
-        <span class="text-[12px] text-ink-soft">Klik Slip Gaji untuk mencetak</span>
+        <span class="text-[12px] text-ink-soft">Klik Slip Gaji untuk mengatur &amp; cetak gaji</span>
       </div>
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <div
           v-for="drv in byDriver"
           :key="drv.driverName"
-          class="flex flex-col justify-between gap-3 rounded-[22px] border border-black/[0.06] bg-white p-4 transition hover:border-brand/40"
+          class="flex items-center justify-between gap-3 rounded-[22px] border border-black/[0.06] bg-white p-4 transition hover:border-brand/40"
         >
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <p class="flex items-center gap-2 font-display text-[17px] font-extrabold tracking-[-0.02em] text-ink">
-                <User class="h-4 w-4 shrink-0 text-brand" />
-                <span class="truncate">{{ drv.driverName }}</span>
-              </p>
-              <p class="mt-1 text-[12px] text-ink-soft">
-                {{ drv.totalTrips }} muatan · {{ drv.count20 }}× 20" · {{ drv.count40 }}× 40"<span v-if="drv.count45"> · {{ drv.count45 }}× 45"</span>
-              </p>
-            </div>
-            <p class="shrink-0 font-display text-[16px] font-extrabold text-ink">
-              {{ formatRupiah(drv.totalFee) }}
+          <div class="min-w-0">
+            <p class="flex items-center gap-2 font-display text-[17px] font-extrabold tracking-[-0.02em] text-ink">
+              <User class="h-4 w-4 shrink-0 text-brand" />
+              <span class="truncate">{{ drv.driverName }}</span>
+            </p>
+            <p class="mt-1 text-[12px] text-ink-soft">
+              {{ drv.totalTrips }} rit · {{ drv.count20 }}× 20" · {{ drv.count40 }}× 40"<span v-if="drv.count45"> · {{ drv.count45 }}× 45"</span>
             </p>
           </div>
-
-          <div class="flex items-center justify-between gap-2 border-t border-black/[0.05] pt-3">
-            <span
-              class="rounded-full px-2.5 py-1 text-[11px] font-bold"
-              :class="drv.unpaidFee > 0 ? 'bg-[#fff1d6] text-[#9a5b00]' : 'bg-brand-soft text-brand-dark'"
-            >
-              {{ drv.unpaidFee > 0 ? `Belum: ${formatRupiah(drv.unpaidFee)}` : 'Lunas semua' }}
-            </span>
-            <NuxtLink
-              :to="slipLinkForDriver(drv.driverName)"
-              class="inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-[11.5px] font-bold text-white transition hover:bg-brand"
-            >
-              <FileSpreadsheet class="h-3.5 w-3.5" />
-              <span>Slip Gaji</span>
-            </NuxtLink>
-          </div>
+          <NuxtLink
+            :to="slipLinkForDriver(drv.driverName)"
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-[11.5px] font-bold text-white transition hover:bg-brand"
+          >
+            <FileSpreadsheet class="h-3.5 w-3.5" />
+            <span>Slip Gaji</span>
+          </NuxtLink>
         </div>
       </div>
     </div>
 
     <!-- Filter Bar -->
     <div class="mb-5 rounded-[24px] border border-black/[0.06] bg-white p-4">
-      <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_165px_minmax(0,1fr)_minmax(0,1fr)_auto]">
+      <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_165px_minmax(0,1fr)_auto]">
         <div class="relative min-w-0">
           <Search class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
           <input
@@ -696,18 +631,6 @@ const pdfReportUrl = computed(() => {
           >
             <option value="">Semua Supir</option>
             <option v-for="name in drivers" :key="name" :value="name">{{ name }}</option>
-          </select>
-        </div>
-
-        <div class="min-w-0">
-          <select
-            v-model="filterStatus"
-            class="w-full min-w-0 rounded-2xl border border-black/10 bg-[#f8faf8] px-3 py-2.5 text-[13px] font-medium text-ink outline-none transition focus:border-brand focus:bg-white"
-          >
-            <option value="">Semua Status</option>
-            <option v-for="status in LOAD_PAYMENT_STATUSES" :key="status" :value="status">
-              {{ LOAD_PAYMENT_STATUS_LABELS[status] }}
-            </option>
           </select>
         </div>
 
@@ -811,8 +734,6 @@ const pdfReportUrl = computed(() => {
               <th class="px-4 py-3.5">Feet</th>
               <th class="px-4 py-3.5">Tujuan</th>
               <th class="px-4 py-3.5 text-center">Bukti</th>
-              <th class="px-4 py-3.5 text-right">Biaya Supir</th>
-              <th class="px-4 py-3.5 text-center">Status</th>
               <th class="px-5 py-3.5 text-right">Aksi</th>
             </tr>
           </thead>
@@ -887,23 +808,6 @@ const pdfReportUrl = computed(() => {
                   <span>Upload</span>
                 </button>
               </td>
-              <td class="px-4 py-3.5 text-right whitespace-nowrap">
-                <p class="font-extrabold" :class="item.driverFee > 0 ? 'text-ink' : 'text-ink-soft'">
-                  {{ formatRupiah(item.driverFee) }}
-                </p>
-              </td>
-              <td class="px-4 py-3.5 text-center whitespace-nowrap">
-                <button
-                  type="button"
-                  class="inline-flex rounded-full px-3 py-1 text-[11px] font-bold transition hover:opacity-80"
-                  :class="LOAD_PAYMENT_STATUS_BADGE_CLASSES[item.paymentStatus]"
-                  :disabled="togglingId === item.id"
-                  title="Klik untuk ubah status pembayaran"
-                  @click="togglePaymentStatus(item)"
-                >
-                  {{ LOAD_PAYMENT_STATUS_LABELS[item.paymentStatus] }}
-                </button>
-              </td>
               <td class="px-5 py-3.5 text-right whitespace-nowrap">
                 <div class="inline-flex items-center gap-1.5">
                   <button
@@ -965,7 +869,7 @@ const pdfReportUrl = computed(() => {
       <!-- Tab Tempel WA -->
       <div v-if="createTab === 'paste'" class="space-y-3">
         <p class="text-[12.5px] text-ink-soft">
-          Tempel daftar muatan dari WhatsApp, lalu klik <strong>Urai Daftar</strong>. Setelah itu Anda tinggal mengisi biaya supirnya.
+          Tempel daftar muatan dari WhatsApp, lalu klik <strong>Urai Daftar</strong>. Biaya supir bisa langsung diatur di menu <strong>Slip Gaji Supir</strong>.
         </p>
         <textarea
           v-model="waRawText"
@@ -985,30 +889,17 @@ const pdfReportUrl = computed(() => {
 
       <!-- Tab Input Baris -->
       <div v-else class="space-y-4">
-        <div class="grid gap-3 sm:grid-cols-2">
-          <label class="block">
-            <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Tanggal Muatan</span>
-            <input
-              v-model="createDate"
-              type="date"
-              class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[13px] font-bold text-ink outline-none focus:border-brand focus:bg-white"
-            />
-            <span v-if="createDate" class="mt-1 block text-[11px] font-medium text-brand-dark">
-              Hari: {{ formatDayNameId(createDate) }}
-            </span>
-          </label>
-          <label class="block">
-            <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Status Pembayaran Awal</span>
-            <select
-              v-model="createPaymentStatus"
-              class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[13px] font-bold text-ink outline-none focus:border-brand focus:bg-white"
-            >
-              <option v-for="status in LOAD_PAYMENT_STATUSES" :key="status" :value="status">
-                {{ LOAD_PAYMENT_STATUS_LABELS[status] }}
-              </option>
-            </select>
-          </label>
-        </div>
+        <label class="block">
+          <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Tanggal Muatan</span>
+          <input
+            v-model="createDate"
+            type="date"
+            class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[13px] font-bold text-ink outline-none focus:border-brand focus:bg-white"
+          />
+          <span v-if="createDate" class="mt-1 block text-[11px] font-medium text-brand-dark">
+            Hari: {{ formatDayNameId(createDate) }}
+          </span>
+        </label>
 
         <div class="space-y-3">
           <div
@@ -1030,7 +921,7 @@ const pdfReportUrl = computed(() => {
               </button>
             </div>
             <div class="grid gap-2.5 sm:grid-cols-12">
-              <div class="sm:col-span-3">
+              <div class="sm:col-span-4">
                 <input
                   v-model="row.driverName"
                   list="driver-name-options"
@@ -1039,7 +930,7 @@ const pdfReportUrl = computed(() => {
                   class="w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-[13px] font-semibold text-ink outline-none focus:border-brand"
                 />
               </div>
-              <div class="sm:col-span-2">
+              <div class="sm:col-span-3">
                 <select
                   v-model="row.containerSize"
                   class="w-full rounded-xl border border-black/10 bg-white px-2.5 py-2 text-[13px] font-bold text-ink outline-none focus:border-brand"
@@ -1047,21 +938,12 @@ const pdfReportUrl = computed(() => {
                   <option v-for="size in CONTAINER_SIZES" :key="size" :value="size">{{ size }}</option>
                 </select>
               </div>
-              <div class="sm:col-span-4">
+              <div class="sm:col-span-5">
                 <input
                   v-model="row.destination"
                   type="text"
                   placeholder="Tujuan (mis. Sintang, SKW)"
                   class="w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-[13px] font-semibold text-ink outline-none focus:border-brand"
-                />
-              </div>
-              <div class="sm:col-span-3">
-                <input
-                  v-model="row.driverFee"
-                  type="text"
-                  inputmode="numeric"
-                  placeholder="Biaya Rp"
-                  class="w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-[13px] font-bold text-ink outline-none focus:border-brand"
                 />
               </div>
             </div>
@@ -1100,8 +982,8 @@ const pdfReportUrl = computed(() => {
             <Plus class="h-4 w-4" />
             <span>Tambah Baris</span>
           </button>
-          <p class="text-[13px] font-bold text-ink">
-            Total biaya: <span class="text-brand-dark">{{ formatRupiah(draftTotalFee) }}</span>
+          <p class="text-[12px] font-semibold text-ink-soft">
+            {{ draftRows.length }} baris muatan
           </p>
         </div>
       </div>
@@ -1174,29 +1056,6 @@ const pdfReportUrl = computed(() => {
               type="text"
               class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[13px] font-semibold text-ink outline-none focus:border-brand focus:bg-white"
             />
-          </label>
-        </div>
-
-        <div class="grid gap-3 sm:grid-cols-2">
-          <label class="block">
-            <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Biaya Supir (Rp)</span>
-            <input
-              v-model="editForm.driverFee"
-              type="text"
-              inputmode="numeric"
-              class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[13px] font-bold text-ink outline-none focus:border-brand focus:bg-white"
-            />
-          </label>
-          <label class="block">
-            <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Status Bayar</span>
-            <select
-              v-model="editForm.paymentStatus"
-              class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[13px] font-bold text-ink outline-none focus:border-brand focus:bg-white"
-            >
-              <option v-for="status in LOAD_PAYMENT_STATUSES" :key="status" :value="status">
-                {{ LOAD_PAYMENT_STATUS_LABELS[status] }}
-              </option>
-            </select>
           </label>
         </div>
 
@@ -1394,7 +1253,7 @@ const pdfReportUrl = computed(() => {
     <AdminConfirm
       :open="Boolean(deleteTarget)"
       title="Hapus catatan muatan?"
-      :message="deleteTarget ? `Muatan ${deleteTarget.driverName} — ${deleteTarget.containerSize} ${deleteTarget.destination} (${formatRupiah(deleteTarget.driverFee)}) akan dihapus permanen.` : ''"
+      :message="deleteTarget ? `Muatan ${deleteTarget.driverName} — ${deleteTarget.containerSize} ${deleteTarget.destination} akan dihapus permanen.` : ''"
       confirm-label="Ya, Hapus"
       :busy="deleting"
       @cancel="deleteTarget = null"
