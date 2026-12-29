@@ -1,6 +1,10 @@
 <script setup lang="ts">
-import { Building2, FileText, ImageIcon, Landmark, Phone, RotateCcw, Save } from 'lucide-vue-next'
-import type { SiteSettings } from '#shared/content'
+import { Building2, FileText, ImageIcon, Landmark, LayoutGrid, Phone, RotateCcw, Save } from 'lucide-vue-next'
+import {
+  ADMIN_TOGGLEABLE_MENU_GROUPS,
+  parseHiddenAdminMenus,
+  type SiteSettings,
+} from '#shared/content'
 
 useHead({ title: 'Pengaturan Situs · Admin Trijaya Mandiri' })
 definePageMeta({ layout: 'admin', middleware: 'auth' })
@@ -27,7 +31,28 @@ const form = reactive<SiteSettings>({
   bankAccountNumber: '',
   bankAccountName: '',
   documentPrefix: '',
+  hiddenAdminMenus: '[]',
 })
+
+const hiddenMenusState = useState<string[]>('admin-hidden-menus', () => [])
+
+const hiddenMenuList = computed<string[]>(() => parseHiddenAdminMenus(form.hiddenAdminMenus))
+
+const isMenuEnabled = (to: string) => !hiddenMenuList.value.includes(to)
+
+const toggleMenuVisibility = (to: string) => {
+  const current = new Set(hiddenMenuList.value)
+  if (current.has(to)) {
+    current.delete(to)
+  } else {
+    current.add(to)
+  }
+  form.hiddenAdminMenus = JSON.stringify(Array.from(current))
+}
+
+const enableAllMenus = () => {
+  form.hiddenAdminMenus = '[]'
+}
 
 const syncForm = (source?: SiteSettings | null) => {
   if (!source) return
@@ -63,6 +88,8 @@ const save = async () => {
     })
     data.value = updated
     syncForm(updated)
+    hiddenMenusState.value = parseHiddenAdminMenus(updated.hiddenAdminMenus)
+    await refreshNuxtData('admin-sidebar-settings')
     toast.success('Pengaturan situs berhasil disimpan.')
   } catch (err) {
     if (isUnauthorizedError(err)) {
@@ -438,6 +465,76 @@ const save = async () => {
                 placeholder="Direktur Utama"
                 :disabled="saving"
               />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Visibilitas Menu Sidebar Admin -->
+      <section class="admin-card p-5 sm:p-6 lg:col-span-2">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div class="flex items-start gap-3">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+              <LayoutGrid class="h-5 w-5" :stroke-width="2.1" />
+            </span>
+            <div>
+              <h2 class="font-display text-[18px] font-extrabold tracking-[-0.03em] text-ink">
+                Visibilitas Menu Sidebar Admin
+              </h2>
+              <p class="mt-1 text-[12.5px] leading-relaxed text-ink-soft">
+                Matikan menu yang tidak sedang digunakan agar sidebar lebih ringkas. Menu <strong>Dashboard</strong> dan <strong>Pengaturan Situs</strong> selalu aktif.
+              </p>
+            </div>
+          </div>
+          <button
+            v-if="hiddenMenuList.length"
+            type="button"
+            class="admin-btn admin-btn--soft admin-btn--sm shrink-0"
+            :disabled="saving"
+            @click="enableAllMenus"
+          >
+            Aktifkan Semua ({{ hiddenMenuList.length }} nonaktif)
+          </button>
+        </div>
+
+        <div class="mt-6 grid gap-5 md:grid-cols-3">
+          <div
+            v-for="group in ADMIN_TOGGLEABLE_MENU_GROUPS"
+            :key="group.title"
+            class="rounded-2xl border border-black/[0.06] bg-[#f8faf8] p-4"
+          >
+            <p class="mb-3 text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-ink-mute">
+              {{ group.title }}
+            </p>
+            <div class="space-y-2">
+              <button
+                v-for="menu in group.items"
+                :key="menu.to"
+                type="button"
+                role="switch"
+                :aria-checked="isMenuEnabled(menu.to)"
+                :disabled="saving"
+                class="flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition"
+                :class="
+                  isMenuEnabled(menu.to)
+                    ? 'border-black/[0.06] bg-white text-ink hover:border-brand/40'
+                    : 'border-black/[0.04] bg-white/50 text-ink-mute'
+                "
+                @click="toggleMenuVisibility(menu.to)"
+              >
+                <span class="text-[13px] font-bold" :class="!isMenuEnabled(menu.to) ? 'line-through' : ''">
+                  {{ menu.label }}
+                </span>
+                <span
+                  class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors"
+                  :class="isMenuEnabled(menu.to) ? 'bg-brand' : 'bg-black/20'"
+                >
+                  <span
+                    class="inline-block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform"
+                    :class="isMenuEnabled(menu.to) ? 'translate-x-[18px]' : 'translate-x-[3px]'"
+                  />
+                </span>
+              </button>
             </div>
           </div>
         </div>

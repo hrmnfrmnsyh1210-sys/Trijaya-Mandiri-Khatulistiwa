@@ -27,9 +27,25 @@ import {
   Wallet,
   X,
 } from 'lucide-vue-next'
+import { parseHiddenAdminMenus, type SiteSettings } from '#shared/content'
 
 const route = useRoute()
 const { user, clear } = useUserSession()
+
+const hiddenMenusState = useState<string[]>('admin-hidden-menus', () => [])
+const { data: sidebarSettings } = await useFetch<SiteSettings>('/api/admin/settings', {
+  key: 'admin-sidebar-settings',
+})
+
+watch(
+  sidebarSettings,
+  (value) => {
+    if (value) {
+      hiddenMenusState.value = parseHiddenAdminMenus(value.hiddenAdminMenus)
+    }
+  },
+  { immediate: true },
+)
 
 const mobileOpen = ref(false)
 const loggingOut = ref(false)
@@ -74,6 +90,18 @@ const navSections = [
 ]
 
 type NavItem = (typeof navSections)[number]['items'][number]
+
+const visibleNavSections = computed(() => {
+  const hidden = new Set(hiddenMenusState.value)
+  return navSections
+    .map((section) => ({
+      ...section,
+      items: section.items.filter(
+        (item) => item.to === '/admin' || item.to === '/admin/pengaturan' || !hidden.has(item.to),
+      ),
+    }))
+    .filter((section) => section.items.length > 0)
+})
 
 const isActive = (item: NavItem) => {
   if ('exact' in item && item.exact) return route.path === item.to
@@ -193,7 +221,7 @@ useHead({
       </div>
 
       <nav class="no-scrollbar relative flex-1 space-y-5 overflow-y-auto px-4 py-4" aria-label="Navigasi admin">
-        <div v-for="section in navSections" :key="section.title" class="space-y-1">
+        <div v-for="section in visibleNavSections" :key="section.title" class="space-y-1">
           <p class="px-3 pb-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/35">
             {{ section.title }}
           </p>

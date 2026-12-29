@@ -31,6 +31,8 @@ export interface SiteSettings {
   bankAccountNumber: string
   bankAccountName: string
   documentPrefix: string
+  // Visibilitas menu sidebar admin (JSON array of route paths)
+  hiddenAdminMenus: string
 }
 
 export interface ServiceContent {
@@ -92,6 +94,7 @@ export const SETTING_KEYS = [
   'bankAccountNumber',
   'bankAccountName',
   'documentPrefix',
+  'hiddenAdminMenus',
 ] as const
 
 export type SettingKey = (typeof SETTING_KEYS)[number]
@@ -116,6 +119,50 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   bankAccountNumber: '3470217650',
   bankAccountName: 'Rido Alfa Rizki',
   documentPrefix: 'TJMK',
+  hiddenAdminMenus: '[]',
+}
+
+export const ADMIN_TOGGLEABLE_MENU_GROUPS = [
+  {
+    title: 'Dokumen & Pelanggan',
+    items: [
+      { to: '/admin/penawaran', label: 'Penawaran' },
+      { to: '/admin/invoice', label: 'Invoice' },
+      { to: '/admin/invoice/laporan', label: 'Laporan Invoice' },
+      { to: '/admin/pelanggan', label: 'Pelanggan' },
+    ],
+  },
+  {
+    title: 'Operasional & Armada',
+    items: [
+      { to: '/admin/muatan', label: 'Muatan' },
+      { to: '/admin/muatan/slip', label: 'Slip Gaji Supir' },
+      { to: '/admin/bukti-kontainer', label: 'Bukti Kontainer' },
+      { to: '/admin/pengeluaran', label: 'Pengeluaran Kendaraan' },
+      { to: '/admin/pengeluaran/laporan', label: 'Laporan Pengeluaran' },
+      { to: '/admin/kendaraan', label: 'Armada Kendaraan' },
+    ],
+  },
+  {
+    title: 'Kelola Situs',
+    items: [
+      { to: '/admin/layanan', label: 'Layanan' },
+      { to: '/admin/proses', label: 'Proses Pengiriman' },
+      { to: '/admin/keunggulan', label: 'Keunggulan' },
+      { to: '/admin/pesan', label: 'Pesan Masuk' },
+    ],
+  },
+] as const
+
+export function parseHiddenAdminMenus(raw?: string | null): string[] {
+  if (!raw) return []
+  try {
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter((item): item is string => typeof item === 'string' && item.startsWith('/admin/'))
+  } catch {
+    return []
+  }
 }
 
 export const DEFAULT_SERVICES: ServiceContent[] = [

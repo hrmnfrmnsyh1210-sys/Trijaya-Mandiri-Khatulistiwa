@@ -93,6 +93,7 @@ export const settingsSchema = z.object({
     .trim()
     .max(12, 'Kode dokumen maksimal 12 karakter')
     .regex(/^[A-Za-z0-9-]*$/, 'Kode dokumen hanya boleh berisi huruf, angka, dan tanda hubung'),
+  hiddenAdminMenus: z.string().trim().max(2000).optional().default('[]'),
 })
 
 const sortOrderSchema = z.coerce
