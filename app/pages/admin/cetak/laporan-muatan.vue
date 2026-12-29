@@ -46,9 +46,20 @@ const includePhotos = ref(true)
 const itemsWithPhotos = computed(() =>
   (data.value?.items ?? []).filter((item) => (item.photos?.length || 0) > 0),
 )
-const totalPhotosCount = computed(() =>
-  itemsWithPhotos.value.reduce((sum, item) => sum + item.photos.length, 0),
+const flatProofPhotos = computed(() =>
+  itemsWithPhotos.value.flatMap((item) =>
+    item.photos.map((photo) => ({
+      ...photo,
+      driverName: item.driverName,
+      vehiclePlateNumber: item.vehiclePlateNumber,
+      containerSize: item.containerSize,
+      destination: item.destination,
+      containerNo: item.containerNo,
+      loadDate: item.loadDate,
+    })),
+  ),
 )
+const totalPhotosCount = computed(() => flatProofPhotos.value.length)
 
 const periodLabel = computed(() => {
   const from = queryParams.value.dateFrom
@@ -259,29 +270,23 @@ onMounted(() => {
           </table>
         </section>
 
-        <!-- Lampiran Foto Bukti Kontainer -->
-        <section v-if="includePhotos && itemsWithPhotos.length" class="section-block proof-appendix">
+        <!-- Lampiran Foto Bukti Kontainer (3 kolom padat) -->
+        <section v-if="includePhotos && flatProofPhotos.length" class="section-block proof-appendix">
           <h3 class="section-title">Lampiran Foto Bukti Kontainer ({{ totalPhotosCount }} Foto)</h3>
-          <div class="proof-groups">
-            <div v-for="item in itemsWithPhotos" :key="`proof-${item.id}`" class="proof-group">
-              <div class="proof-group-head">
-                <div>
-                  <strong>{{ item.driverName }}</strong>
-                  <span v-if="item.vehiclePlateNumber" class="sub-muted"> · {{ item.vehiclePlateNumber }}</span>
-                  <span> — {{ item.containerSize }} {{ item.destination }}</span>
-                  <span v-if="item.containerNo" class="proof-cont">({{ item.containerNo }})</span>
+          <div class="proof-grid">
+            <figure v-for="photo in flatProofPhotos" :key="`att-${photo.id}`" class="proof-card">
+              <img :src="photo.photoUrl" :alt="photo.fileName || 'Bukti kontainer'" class="proof-img" />
+              <figcaption class="proof-meta">
+                <div class="proof-meta-top">
+                  <strong>{{ photo.driverName }}</strong>
+                  <span>{{ formatDateShort(photo.loadDate) }}</span>
                 </div>
-                <span class="proof-date">
-                  {{ formatDateShort(item.loadDate) }} · {{ item.photos.length }} foto
-                </span>
-              </div>
-              <div class="proof-grid">
-                <figure v-for="photo in item.photos" :key="photo.id" class="proof-card">
-                  <img :src="photo.photoUrl" :alt="photo.fileName || 'Bukti kontainer'" class="proof-img" />
-                  <figcaption v-if="photo.caption" class="proof-cap">{{ photo.caption }}</figcaption>
-                </figure>
-              </div>
-            </div>
+                <p class="proof-meta-sub">
+                  {{ photo.containerSize }} {{ photo.destination }}<span v-if="photo.containerNo"> · {{ photo.containerNo }}</span>
+                </p>
+                <p v-if="photo.caption" class="proof-cap">{{ photo.caption }}</p>
+              </figcaption>
+            </figure>
           </div>
         </section>
 
@@ -592,27 +597,7 @@ onMounted(() => {
   padding: 0 2px;
 }
 
-.proof-appendix { margin-top: 16px; }
-.proof-groups { display: grid; gap: 12px; }
-.proof-group {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 10px;
-  background: #fafcfa;
-  break-inside: avoid;
-}
-.proof-group-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  padding-bottom: 7px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid #e3efe6;
-  font-size: 11px;
-}
-.proof-cont { font-weight: 700; color: var(--brand-deep); margin-left: 4px; }
-.proof-date { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.proof-appendix { margin-top: 14px; }
 .proof-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -620,7 +605,7 @@ onMounted(() => {
 }
 .proof-card {
   margin: 0;
-  border: 1px solid #e3efe6;
+  border: 1px solid var(--line);
   border-radius: 8px;
   overflow: hidden;
   background: #fff;
@@ -629,14 +614,37 @@ onMounted(() => {
 .proof-img {
   display: block;
   width: 100%;
-  height: 120px;
+  height: 112px;
   object-fit: cover;
 }
-.proof-cap {
-  padding: 4px 6px;
+.proof-meta {
+  padding: 5px 7px;
+  border-top: 1px solid #eef4ef;
+  background: #fafcfa;
+}
+.proof-meta-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 9.5px;
+  color: var(--ink);
+}
+.proof-meta-top span {
   font-size: 9px;
   color: var(--muted);
-  border-top: 1px solid #eef4ef;
+  white-space: nowrap;
+}
+.proof-meta-sub {
+  margin: 1px 0 0;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--brand-deep);
+}
+.proof-cap {
+  margin: 2px 0 0;
+  font-size: 8.5px;
+  color: var(--muted);
 }
 
 .st-badge {
