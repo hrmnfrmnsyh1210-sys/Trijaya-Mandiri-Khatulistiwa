@@ -225,7 +225,8 @@ onMounted(() => {
                 <th class="col-date">Tanggal</th>
                 <th>Supir &amp; Armada</th>
                 <th class="col-size">Feet</th>
-                <th>Tujuan &amp; No. Kontainer</th>
+                <th>No. Kontainer</th>
+                <th>Tujuan</th>
                 <th>Pemilik</th>
                 <th>Catatan</th>
                 <th v-if="includePhotos" class="col-proof">Bukti</th>
@@ -243,10 +244,8 @@ onMounted(() => {
                   <span v-if="item.vehiclePlateNumber" class="sub-muted"> · {{ item.vehiclePlateNumber }}</span>
                 </td>
                 <td class="center nowrap">{{ item.containerSize }}</td>
-                <td>
-                  {{ item.destination }}
-                  <span v-if="item.containerNo" class="sub-muted"> · {{ item.containerNo }}</span>
-                </td>
+                <td class="nowrap">{{ item.containerNo || '—' }}</td>
+                <td>{{ item.destination }}</td>
                 <td>{{ item.ownerName || '—' }}</td>
                 <td>{{ item.notes || '—' }}</td>
                 <td v-if="includePhotos" class="center">
@@ -266,7 +265,7 @@ onMounted(() => {
             </tbody>
             <tfoot>
               <tr class="total-row">
-                <td :colspan="includePhotos ? 8 : 7" class="right">Total Muatan: {{ data.summary.totalTrips }} rit</td>
+                <td :colspan="includePhotos ? 9 : 8" class="right">Total Muatan: {{ data.summary.totalTrips }} rit</td>
               </tr>
             </tfoot>
           </table>

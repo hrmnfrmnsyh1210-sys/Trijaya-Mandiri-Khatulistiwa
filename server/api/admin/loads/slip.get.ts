@@ -92,6 +92,48 @@ export default defineEventHandler(async (event) => {
 
   const totalLoan = loans.reduce((sum, loan) => sum + loan.amount, 0)
 
+  // Rekap per supir: pendapatan masing-masing supir dikurangi pinjamannya sendiri.
+  const byDriverMap = new Map<string, {
+    driverName: string
+    totalTrips: number
+    totalFee: number
+    totalLoan: number
+  }>()
+  for (const item of items) {
+    const key = item.driverName.trim().toLowerCase()
+    if (!key) continue
+    const entry = byDriverMap.get(key) || {
+      driverName: item.driverName.trim(),
+      totalTrips: 0,
+      totalFee: 0,
+      totalLoan: 0,
+    }
+    entry.totalTrips += 1
+    entry.totalFee += item.driverFee
+    byDriverMap.set(key, entry)
+  }
+  for (const loan of loans) {
+    const key = loan.driverName.trim().toLowerCase()
+    if (!key) continue
+    const entry = byDriverMap.get(key) || {
+      driverName: loan.driverName.trim(),
+      totalTrips: 0,
+      totalFee: 0,
+      totalLoan: 0,
+    }
+    entry.totalLoan += loan.amount
+    byDriverMap.set(key, entry)
+  }
+  const byDriver = Array.from(byDriverMap.values())
+    .map((entry) => ({
+      driverName: entry.driverName,
+      totalTrips: entry.totalTrips,
+      totalFee: round2(entry.totalFee),
+      totalLoan: round2(entry.totalLoan),
+      netAmount: round2(entry.totalFee - entry.totalLoan),
+    }))
+    .sort((a, b) => a.driverName.localeCompare(b, 'id'))
+
   let periodLabel = 'Semua Periode'
   if (dateFromFilter && dateToFilter) {
     periodLabel = dateFromFilter === dateToFilter
@@ -129,5 +171,6 @@ export default defineEventHandler(async (event) => {
     },
     items,
     loans,
+    byDriver,
   }
 })

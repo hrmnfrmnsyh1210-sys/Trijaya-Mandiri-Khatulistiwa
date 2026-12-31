@@ -739,12 +739,13 @@ const pdfReportUrl = computed(() => {
       </div>
 
       <div v-else class="overflow-x-auto">
-        <table class="w-full min-w-[900px] text-left text-[13px]">
+        <table class="w-full min-w-[1000px] text-left text-[13px]">
           <thead class="border-b border-black/[0.06] bg-[#f8faf8] text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">
             <tr>
               <th class="px-5 py-3.5">Tanggal / Hari</th>
               <th class="px-4 py-3.5">Supir</th>
               <th class="px-4 py-3.5">Feet</th>
+              <th class="px-4 py-3.5">No. Kontainer</th>
               <th class="px-4 py-3.5">Tujuan</th>
               <th class="px-4 py-3.5">Pemilik</th>
               <th class="px-4 py-3.5 text-center">Bukti</th>
@@ -769,13 +770,12 @@ const pdfReportUrl = computed(() => {
                   {{ item.containerSize }}
                 </span>
               </td>
+              <td class="px-4 py-3.5 whitespace-nowrap">
+                <p class="font-semibold text-ink">{{ item.containerNo || '—' }}</p>
+              </td>
               <td class="px-4 py-3.5">
                 <p class="font-bold text-ink">{{ item.destination }}</p>
-                <p v-if="item.containerNo || item.notes" class="text-[11.5px] text-ink-soft">
-                  <span v-if="item.containerNo">{{ item.containerNo }}</span>
-                  <span v-if="item.containerNo && item.notes"> · </span>
-                  <span v-if="item.notes">{{ item.notes }}</span>
-                </p>
+                <p v-if="item.notes" class="text-[11.5px] text-ink-soft">{{ item.notes }}</p>
               </td>
               <td class="px-4 py-3.5">
                 <p class="font-semibold text-ink">{{ item.ownerName || '—' }}</p>

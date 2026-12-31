@@ -7,6 +7,7 @@ import {
   LOAD_PAYMENT_STATUS_LABELS,
   type DriverLoadRecord,
   type DriverLoanRecord,
+  type DriverSlipSummary,
 } from '#shared/loads'
 
 definePageMeta({ layout: false, middleware: 'auth' })
@@ -28,6 +29,7 @@ interface SlipResponse {
   }
   items: DriverLoadRecord[]
   loans: DriverLoanRecord[]
+  byDriver: DriverSlipSummary[]
 }
 
 const route = useRoute()
@@ -49,6 +51,7 @@ const { data, error } = await useFetch<SlipResponse>('/api/admin/loads/slip', {
 
 const slip = computed(() => data.value ?? null)
 const loans = computed(() => slip.value?.loans ?? [])
+const byDriver = computed(() => slip.value?.byDriver ?? [])
 const settings = computed(() => slip.value?.settings ?? null)
 const showDriverColumn = computed(() => !route.query.driver)
 const printedDate = formatDateId(todayIso())
@@ -136,8 +139,8 @@ onMounted(() => {
         <section class="kpi-grid">
           <div class="kpi-card kpi-card--primary">
             <p class="kpi-label">Total Gaji Diterima</p>
-            <p class="kpi-value">{{ formatRupiah(slip.summary.totalFee) }}</p>
-            <p class="kpi-sub">{{ slip.summary.totalTrips }} muatan tercatat</p>
+            <p class="kpi-value">{{ formatRupiah(slip.summary.netAmount) }}</p>
+            <p class="kpi-sub">Red {{ formatRupiah(slip.summary.totalFee) }} · Pinjaman {{ formatRupiah(slip.summary.totalLoan) }}</p>
           </div>
           <div class="kpi-card">
             <p class="kpi-label">Kontainer 20"</p>
@@ -199,6 +202,39 @@ onMounted(() => {
               <tr class="total-row">
                 <td :colspan="showDriverColumn ? 6 : 5" class="right">TOTAL RED (GAJI)</td>
                 <td class="right nowrap">{{ formatRupiah(slip.summary.totalFee) }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </section>
+
+        <!-- Rekap Pendapatan per Supir -->
+        <section v-if="showDriverColumn && byDriver.length > 1" class="section-block">
+          <h3 class="section-title">Pendapatan per Supir (Setelah Dipotong Pinjaman)</h3>
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>Supir</th>
+                <th class="col-size">Muatan</th>
+                <th class="col-money">Red (Gaji)</th>
+                <th class="col-money">Pinjaman</th>
+                <th class="col-money">Hasil</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="drv in byDriver" :key="drv.driverName">
+                <td><strong>{{ drv.driverName }}</strong></td>
+                <td class="center nowrap">{{ drv.totalTrips }} rit</td>
+                <td class="right nowrap">{{ formatRupiah(drv.totalFee) }}</td>
+                <td class="right nowrap">{{ formatRupiah(drv.totalLoan) }}</td>
+                <td class="right nowrap"><strong>{{ formatRupiah(drv.netAmount) }}</strong></td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="total-row">
+                <td colspan="2" class="right">TOTAL</td>
+                <td class="right nowrap">{{ formatRupiah(slip.summary.totalFee) }}</td>
+                <td class="right nowrap">{{ formatRupiah(slip.summary.totalLoan) }}</td>
+                <td class="right nowrap">{{ formatRupiah(slip.summary.netAmount) }}</td>
               </tr>
             </tfoot>
           </table>

@@ -24,6 +24,7 @@ import {
   type ContainerSize,
   type DriverLoadRecord,
   type DriverLoanRecord,
+  type DriverSlipSummary,
   type LoadPaymentStatus,
 } from '#shared/loads'
 
@@ -49,6 +50,7 @@ interface SlipResponse {
   }
   items: DriverLoadRecord[]
   loans: DriverLoanRecord[]
+  byDriver: DriverSlipSummary[]
 }
 
 const route = useRoute()
@@ -87,6 +89,7 @@ const slip = computed(() => data.value ?? null)
 const drivers = computed(() => slip.value?.drivers ?? [])
 const items = computed(() => slip.value?.items ?? [])
 const loans = computed(() => slip.value?.loans ?? [])
+const byDriver = computed(() => slip.value?.byDriver ?? [])
 const {
   page: currentPage,
   perPage,
@@ -253,7 +256,7 @@ const loanForm = reactive({
 const openCreateLoan = () => {
   editingLoanId.value = null
   loanForm.loanDate = todayIso()
-  loanForm.driverName = selectedDriver.value || ''
+  loanForm.driverName = selectedDriver.value || drivers.value[0] || ''
   loanForm.amount = ''
   loanForm.notes = ''
   loanError.value = ''
@@ -484,13 +487,16 @@ const confirmDeleteLoan = async () => {
             <p class="mt-1 text-[13px] text-white/70">Periode: {{ slip?.periodLabel || '-' }}</p>
           </div>
           <div class="text-left sm:text-right">
-            <p class="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-white/60">Total Gaji Diterima</p>
+            <p class="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-white/60">Total Gaji Diterima (Setelah Pinjaman)</p>
             <p class="mt-1 font-display text-[28px] font-extrabold leading-none text-brand">
-              {{ formatRupiah(summary.totalFee) }}
+              {{ formatRupiah(summary.netAmount) }}
             </p>
             <p class="mt-1.5 inline-flex items-center gap-1.5 text-[12px] text-white/75">
               <Container class="h-3.5 w-3.5 text-brand" />
               <span>{{ summary.totalTrips }} muatan ({{ summary.count20 }}× 20" · {{ summary.count40 }}× 40"<span v-if="summary.count45"> · {{ summary.count45 }}× 45"</span>)</span>
+            </p>
+            <p class="mt-1 text-[12px] text-white/70">
+              Red {{ formatRupiah(summary.totalFee) }} · Pinjaman {{ formatRupiah(summary.totalLoan) }}
             </p>
           </div>
         </div>
@@ -584,6 +590,55 @@ const confirmDeleteLoan = async () => {
         v-model:per-page="perPage"
         :total-items="totalItems"
       />
+    </div>
+
+    <!-- Rekap Pendapatan per Supir (setelah dipotong pinjaman masing-masing) -->
+    <div v-if="byDriver.length > 1" class="mt-6 overflow-hidden rounded-[28px] border border-black/[0.07] bg-white shadow-sm">
+      <div class="border-b border-black/[0.06] px-6 py-4">
+        <p class="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-brand">Rekap Pendapatan</p>
+        <h2 class="mt-1 font-display text-[20px] font-extrabold tracking-[-0.03em] text-ink">Pendapatan per Supir</h2>
+        <p class="mt-0.5 text-[12.5px] text-ink-soft">Pinjaman setiap supir dipotong dari pendapatannya masing-masing.</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[620px] text-left text-[13px]">
+          <thead class="border-b border-black/[0.06] bg-[#f8faf8] text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">
+            <tr>
+              <th class="px-5 py-3.5">Supir</th>
+              <th class="px-4 py-3.5 text-center">Muatan</th>
+              <th class="px-4 py-3.5 text-right">Red (Gaji)</th>
+              <th class="px-4 py-3.5 text-right">Pinjaman</th>
+              <th class="px-4 py-3.5 text-right">Hasil</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-black/[0.05]">
+            <tr v-for="drv in byDriver" :key="drv.driverName">
+              <td class="px-5 py-3.5 font-extrabold text-ink">{{ drv.driverName }}</td>
+              <td class="px-4 py-3.5 text-center font-semibold text-ink-soft">{{ drv.totalTrips }} rit</td>
+              <td class="px-4 py-3.5 text-right font-bold whitespace-nowrap text-ink">{{ formatRupiah(drv.totalFee) }}</td>
+              <td class="px-4 py-3.5 text-right font-bold whitespace-nowrap text-[#b42318]">{{ formatRupiah(drv.totalLoan) }}</td>
+              <td
+                class="px-4 py-3.5 text-right font-extrabold whitespace-nowrap"
+                :class="drv.netAmount < 0 ? 'text-[#b42318]' : 'text-brand-dark'"
+              >
+                {{ formatRupiah(drv.netAmount) }}
+              </td>
+            </tr>
+          </tbody>
+          <tfoot class="border-t-2 border-black/[0.08] bg-[#f8faf8]">
+            <tr>
+              <td colspan="2" class="px-5 py-4 text-right text-[13px] font-extrabold uppercase tracking-[0.08em] text-ink">Total</td>
+              <td class="px-4 py-4 text-right font-bold whitespace-nowrap text-ink">{{ formatRupiah(summary.totalFee) }}</td>
+              <td class="px-4 py-4 text-right font-bold whitespace-nowrap text-[#b42318]">{{ formatRupiah(summary.totalLoan) }}</td>
+              <td
+                class="px-4 py-4 text-right font-display text-[18px] font-extrabold whitespace-nowrap"
+                :class="summary.netAmount < 0 ? 'text-[#b42318]' : 'text-brand-dark'"
+              >
+                {{ formatRupiah(summary.netAmount) }}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
     </div>
 
     <!-- Pinjaman Supir -->
@@ -713,15 +768,16 @@ const confirmDeleteLoan = async () => {
           </label>
           <label class="block">
             <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Supir *</span>
-            <input
+            <select
               v-model="loanForm.driverName"
-              list="loan-driver-options"
-              type="text"
-              class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[13px] font-semibold text-ink outline-none focus:border-brand focus:bg-white"
-            />
-            <datalist id="loan-driver-options">
-              <option v-for="name in drivers" :key="name" :value="name" />
-            </datalist>
+              class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[13px] font-bold text-ink outline-none focus:border-brand focus:bg-white"
+            >
+              <option value="" disabled>Pilih supir</option>
+              <option v-for="name in drivers" :key="name" :value="name">{{ name }}</option>
+              <option v-if="loanForm.driverName && !drivers.includes(loanForm.driverName)" :value="loanForm.driverName">
+                {{ loanForm.driverName }}
+              </option>
+            </select>
           </label>
         </div>
         <label class="block">

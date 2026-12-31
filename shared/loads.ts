@@ -82,6 +82,14 @@ export interface DriverLoadSummaryByDriver {
   paidFee: number
 }
 
+export interface DriverSlipSummary {
+  driverName: string
+  totalTrips: number
+  totalFee: number
+  totalLoan: number
+  netAmount: number
+}
+
 export interface DriverLoadListResponse {
   items: DriverLoadRecord[]
   summary: {
