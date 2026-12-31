@@ -294,8 +294,9 @@ onMounted(() => {
         <div class="signature signature-right">
           <p>{{ settings.city ? `${settings.city}, ` : '' }}{{ printedDate }}</p>
           <p class="signature-company">{{ settings.companyName }}</p>
-          <div class="signature-space" />
-          <AppStamp />
+          <div class="signature-space">
+            <AppStamp />
+          </div>
           <p class="signature-name">{{ settings.signerName }}</p>
           <p v-if="settings.signerTitle" class="signature-title">{{ settings.signerTitle }}</p>
         </div>

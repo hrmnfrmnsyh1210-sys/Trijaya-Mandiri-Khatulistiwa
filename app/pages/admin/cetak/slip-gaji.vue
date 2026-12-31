@@ -301,8 +301,9 @@ onMounted(() => {
           <div class="sig-box">
             <p class="sig-role">{{ settings.city ? `${settings.city}, ` : '' }}{{ printedDate }}</p>
             <p class="sig-company">{{ settings.companyName }}</p>
-            <div class="sig-space" />
-            <AppStamp />
+            <div class="sig-space">
+              <AppStamp />
+            </div>
             <p class="sig-name">{{ settings.signerName }}</p>
             <p v-if="settings.signerTitle" class="sig-title">{{ settings.signerTitle }}</p>
           </div>

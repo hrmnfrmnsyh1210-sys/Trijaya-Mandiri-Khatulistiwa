@@ -340,19 +340,19 @@
 }
 
 /* Cap / stempel dokumen resmi TJM Khatulistiwa */
-.signature,
-.sig-box {
+.signature-space,
+.sig-space {
   position: relative;
 }
 
 .doc-stamp {
   position: absolute;
-  top: 26px;
+  top: 50%;
   left: 50%;
-  width: 132px;
+  width: 108px;
   height: auto;
-  transform: translateX(-50%) rotate(-8deg);
-  opacity: 0.82;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  opacity: 0.85;
   mix-blend-mode: multiply;
   pointer-events: none;
   user-select: none;

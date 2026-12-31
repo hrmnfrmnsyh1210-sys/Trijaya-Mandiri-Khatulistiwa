@@ -242,8 +242,9 @@ onMounted(() => {
           <div class="signature signature-right">
             <p>Hormat kami,</p>
             <p class="signature-company">{{ settings.companyName }}</p>
-            <div class="signature-space" />
-            <AppStamp />
+            <div class="signature-space">
+              <AppStamp />
+            </div>
             <p class="signature-name">{{ settings.signerName }}</p>
             <p v-if="settings.signerTitle" class="signature-title">{{ settings.signerTitle }}</p>
           </div>
@@ -341,8 +342,9 @@ onMounted(() => {
           <div class="signature">
             <p>Hormat kami,</p>
             <p class="signature-company">{{ settings.companyName }}</p>
-            <div class="signature-space" />
-            <AppStamp />
+            <div class="signature-space">
+              <AppStamp />
+            </div>
             <p class="signature-name">{{ settings.signerName }}</p>
             <p v-if="settings.signerTitle" class="signature-title">{{ settings.signerTitle }}</p>
           </div>
