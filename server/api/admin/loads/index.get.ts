@@ -87,6 +87,7 @@ export default defineEventHandler(async (event) => {
           item.destination,
           item.containerSize,
           item.containerNo,
+          item.ownerName,
           item.vehiclePlateNumber,
           item.notes,
         ]

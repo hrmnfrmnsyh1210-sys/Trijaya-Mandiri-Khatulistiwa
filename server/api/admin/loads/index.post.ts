@@ -13,8 +13,10 @@ export default defineEventHandler(async (event) => {
     containerSize: string
     destination: string
     containerNo: string
+    ownerName: string
     vehicleId: number | null
     driverFee: number
+    loanAmount: number
     paymentStatus: string
     notes: string
   }>
@@ -62,8 +64,10 @@ export default defineEventHandler(async (event) => {
         containerSize: item.containerSize,
         destination: item.destination,
         containerNo: item.containerNo,
+        ownerName: item.ownerName,
         vehicleId: item.vehicleId && vehicleCache.get(item.vehicleId) ? item.vehicleId : null,
         driverFee: formatMoneyForDb(item.driverFee),
+        loanAmount: formatMoneyForDb(item.loanAmount),
         paymentStatus: item.paymentStatus,
         notes: item.notes,
       })

@@ -197,8 +197,10 @@ export const DDL_STATEMENTS: string[] = [
     \`container_size\` VARCHAR(16) NOT NULL,
     \`destination\` VARCHAR(190) NOT NULL,
     \`container_no\` VARCHAR(60) NOT NULL DEFAULT '',
+    \`owner_name\` VARCHAR(190) NOT NULL DEFAULT '',
     \`vehicle_id\` INT NULL DEFAULT NULL,
     \`driver_fee\` VARCHAR(24) NOT NULL DEFAULT '0',
+    \`loan_amount\` VARCHAR(24) NOT NULL DEFAULT '0',
     \`payment_status\` VARCHAR(24) NOT NULL DEFAULT 'belum_dibayar',
     \`notes\` TEXT NOT NULL,
     \`created_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -221,4 +223,8 @@ export const DDL_STATEMENTS: string[] = [
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
   `ALTER TABLE \`vehicle_expenses\` MODIFY COLUMN \`vehicle_id\` INT NULL DEFAULT NULL`,
+
+  // Kolom tambahan untuk tabel yang sudah ada (error duplikat diabaikan oleh migrate).
+  `ALTER TABLE \`driver_loads\` ADD COLUMN \`owner_name\` VARCHAR(190) NOT NULL DEFAULT ''`,
+  `ALTER TABLE \`driver_loads\` ADD COLUMN \`loan_amount\` VARCHAR(24) NOT NULL DEFAULT '0'`,
 ]

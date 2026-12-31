@@ -20,6 +20,7 @@ interface SlipResponse {
     count40: number
     count45: number
     totalFee: number
+    totalLoan: number
     unpaidFee: number
     paidFee: number
   }
@@ -168,6 +169,7 @@ onMounted(() => {
                 <th class="col-size">Feet</th>
                 <th>Tujuan &amp; Keterangan</th>
                 <th class="col-status">Status</th>
+                <th class="col-money">Peminjaman</th>
                 <th class="col-money">Biaya / Gaji</th>
               </tr>
             </thead>
@@ -187,12 +189,14 @@ onMounted(() => {
                   </div>
                 </td>
                 <td class="center nowrap">{{ LOAD_PAYMENT_STATUS_LABELS[item.paymentStatus] }}</td>
+                <td class="right nowrap"><strong>{{ formatRupiah(item.loanAmount) }}</strong></td>
                 <td class="right nowrap"><strong>{{ formatRupiah(item.driverFee) }}</strong></td>
               </tr>
             </tbody>
             <tfoot>
               <tr class="total-row">
-                <td :colspan="showDriverColumn ? 6 : 5" class="right">TOTAL GAJI DITERIMA</td>
+                <td :colspan="showDriverColumn ? 7 : 6" class="right">TOTAL GAJI DITERIMA</td>
+                <td class="right nowrap">{{ formatRupiah(slip.summary.totalLoan) }}</td>
                 <td class="right nowrap">{{ formatRupiah(slip.summary.totalFee) }}</td>
               </tr>
             </tfoot>

@@ -49,9 +49,11 @@ export interface DriverLoadRecord {
   containerSize: ContainerSize
   destination: string
   containerNo: string
+  ownerName: string
   vehicleId: number | null
   vehiclePlateNumber: string
   driverFee: number
+  loanAmount: number
   paymentStatus: LoadPaymentStatus
   notes: string
   photoCount: number
@@ -176,8 +178,10 @@ export function buildLoadsCsv(items: DriverLoadRecord[]): string {
     'Ukuran Kontainer',
     'Tujuan',
     'No. Kontainer',
+    'Pemilik',
     'Armada',
     'Biaya Supir',
+    'Peminjaman',
     'Status Pembayaran',
     'Catatan',
   ]
@@ -188,8 +192,10 @@ export function buildLoadsCsv(items: DriverLoadRecord[]): string {
     item.containerSize,
     item.destination,
     item.containerNo,
+    item.ownerName,
     item.vehiclePlateNumber,
     item.driverFee,
+    item.loanAmount,
     LOAD_PAYMENT_STATUS_LABELS[item.paymentStatus] || item.paymentStatus,
     item.notes,
   ])

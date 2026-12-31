@@ -226,6 +226,7 @@ onMounted(() => {
                 <th>Supir &amp; Armada</th>
                 <th class="col-size">Feet</th>
                 <th>Tujuan &amp; No. Kontainer</th>
+                <th>Pemilik</th>
                 <th>Catatan</th>
                 <th v-if="includePhotos" class="col-proof">Bukti</th>
               </tr>
@@ -246,6 +247,7 @@ onMounted(() => {
                   {{ item.destination }}
                   <span v-if="item.containerNo" class="sub-muted"> · {{ item.containerNo }}</span>
                 </td>
+                <td>{{ item.ownerName || '—' }}</td>
                 <td>{{ item.notes || '—' }}</td>
                 <td v-if="includePhotos" class="center">
                   <div v-if="item.photos?.length" class="tbl-thumbs">
@@ -264,7 +266,7 @@ onMounted(() => {
             </tbody>
             <tfoot>
               <tr class="total-row">
-                <td :colspan="includePhotos ? 7 : 6" class="right">Total Muatan: {{ data.summary.totalTrips }} rit</td>
+                <td :colspan="includePhotos ? 8 : 7" class="right">Total Muatan: {{ data.summary.totalTrips }} rit</td>
               </tr>
             </tfoot>
           </table>

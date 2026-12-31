@@ -449,8 +449,10 @@ export const driverLoadSchema = z.object({
     .min(1, 'Tujuan wajib diisi')
     .max(190, 'Tujuan maksimal 190 karakter'),
   containerNo: z.string().trim().max(60, 'Nomor kontainer maksimal 60 karakter').optional().default(''),
+  ownerName: z.string().trim().max(190, 'Nama pemilik maksimal 190 karakter').optional().default(''),
   vehicleId: nullableVehicleIdSchema,
   driverFee: moneyRule.optional().default(0),
+  loanAmount: moneyRule.optional().default(0),
   paymentStatus: z.enum(LOAD_PAYMENT_STATUSES).optional().default('belum_dibayar'),
   notes: z.string().trim().max(1000, 'Catatan maksimal 1000 karakter').optional().default(''),
 })

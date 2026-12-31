@@ -38,6 +38,7 @@ interface SlipResponse {
     count40: number
     count45: number
     totalFee: number
+    totalLoan: number
     unpaidFee: number
     paidFee: number
     unpaidIds: number[]
@@ -93,6 +94,7 @@ const summary = computed(() => slip.value?.summary ?? {
   count40: 0,
   count45: 0,
   totalFee: 0,
+  totalLoan: 0,
   unpaidFee: 0,
   paidFee: 0,
   unpaidIds: [],
@@ -175,6 +177,7 @@ const editForm = reactive({
   containerNo: '',
   vehicleId: null as number | null,
   driverFee: '',
+  loanAmount: '',
   paymentStatus: 'belum_dibayar' as LoadPaymentStatus,
   notes: '',
 })
@@ -194,6 +197,7 @@ const openEditModal = (item: DriverLoadRecord) => {
   editForm.containerNo = item.containerNo
   editForm.vehicleId = item.vehicleId
   editForm.driverFee = String(item.driverFee || 0)
+  editForm.loanAmount = String(item.loanAmount || 0)
   editForm.paymentStatus = item.paymentStatus
   editForm.notes = item.notes
   editError.value = ''
@@ -215,6 +219,7 @@ const submitEdit = async () => {
         containerNo: editForm.containerNo.trim(),
         vehicleId: editForm.vehicleId,
         driverFee: parseFeeNumber(editForm.driverFee),
+        loanAmount: parseFeeNumber(editForm.loanAmount),
         paymentStatus: editForm.paymentStatus,
         notes: editForm.notes.trim(),
       },
@@ -413,6 +418,7 @@ const submitEdit = async () => {
               <th class="px-4 py-3.5">Feet</th>
               <th class="px-4 py-3.5">Tujuan</th>
               <th class="px-4 py-3.5 text-center">Status</th>
+              <th class="px-4 py-3.5 text-right">Peminjaman</th>
               <th class="px-4 py-3.5 text-right">Biaya Supir</th>
               <th class="px-5 py-3.5 text-right">Aksi</th>
             </tr>
@@ -452,6 +458,9 @@ const submitEdit = async () => {
                 </button>
               </td>
               <td class="px-4 py-3.5 text-right font-extrabold whitespace-nowrap text-ink">
+                {{ formatRupiah(item.loanAmount) }}
+              </td>
+              <td class="px-4 py-3.5 text-right font-extrabold whitespace-nowrap text-ink">
                 {{ formatRupiah(item.driverFee) }}
               </td>
               <td class="px-5 py-3.5 text-right whitespace-nowrap">
@@ -468,8 +477,11 @@ const submitEdit = async () => {
           </tbody>
           <tfoot class="border-t-2 border-black/[0.08] bg-[#f8faf8]">
             <tr>
-              <td :colspan="!selectedDriver ? 6 : 5" class="px-5 py-4 text-right text-[13px] font-extrabold uppercase tracking-[0.08em] text-ink">
+              <td :colspan="!selectedDriver ? 7 : 6" class="px-5 py-4 text-right text-[13px] font-extrabold uppercase tracking-[0.08em] text-ink">
                 Total Gaji Diterima
+              </td>
+              <td class="px-4 py-4 text-right font-bold whitespace-nowrap text-ink">
+                {{ formatRupiah(summary.totalLoan) }}
               </td>
               <td class="px-4 py-4 text-right font-display text-[19px] font-extrabold whitespace-nowrap text-brand-dark">
                 {{ formatRupiah(summary.totalFee) }}
@@ -518,6 +530,19 @@ const submitEdit = async () => {
               placeholder="Contoh: 1500000"
             />
           </label>
+          <label class="block">
+            <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Peminjaman (Rp)</span>
+            <input
+              v-model="editForm.loanAmount"
+              type="text"
+              inputmode="numeric"
+              class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[14px] font-extrabold text-ink outline-none focus:border-brand focus:bg-white"
+              placeholder="Contoh: 500000"
+            />
+          </label>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
           <label class="block">
             <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Status Bayar</span>
             <select

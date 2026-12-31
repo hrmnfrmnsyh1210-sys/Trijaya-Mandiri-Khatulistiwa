@@ -136,6 +136,7 @@ interface DraftLoadRow {
   containerSize: ContainerSize
   destination: string
   containerNo: string
+  ownerName: string
   vehicleId: string
   notes: string
 }
@@ -145,6 +146,7 @@ const emptyDraftRow = (driverName = ''): DraftLoadRow => ({
   containerSize: '20"',
   destination: '',
   containerNo: '',
+  ownerName: '',
   vehicleId: '',
   notes: '',
 })
@@ -188,6 +190,7 @@ const applyWaParse = () => {
     containerSize: row.containerSize,
     destination: row.destination,
     containerNo: '',
+    ownerName: '',
     vehicleId: '',
     notes: '',
   }))
@@ -208,8 +211,10 @@ const submitCreate = async () => {
       containerSize: row.containerSize,
       destination: row.destination.trim(),
       containerNo: row.containerNo.trim(),
+      ownerName: row.ownerName.trim(),
       vehicleId: row.vehicleId ? Number(row.vehicleId) : null,
       driverFee: 0,
+      loanAmount: 0,
       paymentStatus: 'belum_dibayar' as LoadPaymentStatus,
       notes: row.notes.trim(),
     }))
@@ -252,8 +257,10 @@ const editForm = reactive({
   containerSize: '20"' as ContainerSize,
   destination: '',
   containerNo: '',
+  ownerName: '',
   vehicleId: '',
   driverFee: 0,
+  loanAmount: 0,
   paymentStatus: 'belum_dibayar' as LoadPaymentStatus,
   notes: '',
 })
@@ -265,8 +272,10 @@ const openEditModal = (item: DriverLoadRecord) => {
   editForm.containerSize = item.containerSize
   editForm.destination = item.destination
   editForm.containerNo = item.containerNo
+  editForm.ownerName = item.ownerName || ''
   editForm.vehicleId = item.vehicleId ? String(item.vehicleId) : ''
   editForm.driverFee = item.driverFee || 0
+  editForm.loanAmount = item.loanAmount || 0
   editForm.paymentStatus = item.paymentStatus
   editForm.notes = item.notes
   editPhotos.value = [...(item.photos || [])]
@@ -287,8 +296,10 @@ const submitEdit = async () => {
         containerSize: editForm.containerSize,
         destination: editForm.destination.trim(),
         containerNo: editForm.containerNo.trim(),
+        ownerName: editForm.ownerName.trim(),
         vehicleId: editForm.vehicleId ? Number(editForm.vehicleId) : null,
         driverFee: editForm.driverFee,
+        loanAmount: editForm.loanAmount,
         paymentStatus: editForm.paymentStatus,
         notes: editForm.notes.trim(),
       },
@@ -616,7 +627,7 @@ const pdfReportUrl = computed(() => {
           <input
             v-model="search"
             type="text"
-            placeholder="Cari supir, tujuan, no. kontainer..."
+            placeholder="Cari supir, tujuan, no. kontainer, pemilik..."
             class="w-full min-w-0 rounded-2xl border border-black/10 bg-[#f8faf8] py-2.5 pl-10 pr-3.5 text-[13px] font-medium text-ink outline-none transition focus:border-brand focus:bg-white"
           />
         </div>
@@ -732,13 +743,14 @@ const pdfReportUrl = computed(() => {
       </div>
 
       <div v-else class="overflow-x-auto">
-        <table class="w-full min-w-[780px] text-left text-[13px]">
+        <table class="w-full min-w-[900px] text-left text-[13px]">
           <thead class="border-b border-black/[0.06] bg-[#f8faf8] text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">
             <tr>
               <th class="px-5 py-3.5">Tanggal / Hari</th>
               <th class="px-4 py-3.5">Supir</th>
               <th class="px-4 py-3.5">Feet</th>
               <th class="px-4 py-3.5">Tujuan</th>
+              <th class="px-4 py-3.5">Pemilik</th>
               <th class="px-4 py-3.5 text-center">Bukti</th>
               <th class="px-5 py-3.5 text-right">Aksi</th>
             </tr>
@@ -768,6 +780,9 @@ const pdfReportUrl = computed(() => {
                   <span v-if="item.containerNo && item.notes"> · </span>
                   <span v-if="item.notes">{{ item.notes }}</span>
                 </p>
+              </td>
+              <td class="px-4 py-3.5">
+                <p class="font-semibold text-ink">{{ item.ownerName || '—' }}</p>
               </td>
               <td class="px-4 py-3.5 text-center whitespace-nowrap">
                 <div v-if="item.photos?.length" class="inline-flex items-center gap-1.5">
@@ -959,11 +974,17 @@ const pdfReportUrl = computed(() => {
                 />
               </div>
             </div>
-            <div class="mt-2 grid gap-2.5 sm:grid-cols-3">
+            <div class="mt-2 grid gap-2.5 sm:grid-cols-4">
               <input
                 v-model="row.containerNo"
                 type="text"
                 placeholder="No. kontainer (opsional)"
+                class="w-full rounded-xl border border-black/10 bg-white px-3 py-1.5 text-[12px] text-ink outline-none focus:border-brand"
+              />
+              <input
+                v-model="row.ownerName"
+                type="text"
+                placeholder="Pemilik (opsional)"
                 class="w-full rounded-xl border border-black/10 bg-white px-3 py-1.5 text-[12px] text-ink outline-none focus:border-brand"
               />
               <select
@@ -1080,6 +1101,18 @@ const pdfReportUrl = computed(() => {
               class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[13px] text-ink outline-none focus:border-brand focus:bg-white"
             />
           </label>
+          <label class="block">
+            <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Pemilik</span>
+            <input
+              v-model="editForm.ownerName"
+              type="text"
+              class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[13px] font-semibold text-ink outline-none focus:border-brand focus:bg-white"
+              placeholder="Nama pemilik (opsional)"
+            />
+          </label>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
           <label class="block">
             <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Armada</span>
             <select

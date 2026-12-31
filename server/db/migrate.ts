@@ -8,7 +8,14 @@ export async function migrate(databaseUrl?: string): Promise<void> {
   const url = databaseUrl || requireDatabaseUrl()
   const connection = connect({ url })
   for (const statement of DDL_STATEMENTS) {
-    await connection.execute(statement)
+    try {
+      await connection.execute(statement)
+    } catch (error: any) {
+      // Abaikan error kolom duplikat agar ALTER TABLE idempoten saat migrasi diulang.
+      const message = String(error?.message || error || '')
+      if (/duplicate column|errno 1060|1060/i.test(message)) continue
+      throw error
+    }
   }
 }
 

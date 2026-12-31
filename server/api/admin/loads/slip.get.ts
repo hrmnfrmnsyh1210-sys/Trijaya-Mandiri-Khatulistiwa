@@ -64,11 +64,13 @@ export default defineEventHandler(async (event) => {
   let count40 = 0
   let count45 = 0
   let totalFee = 0
+  let totalLoan = 0
   let unpaidFee = 0
   let paidFee = 0
 
   for (const item of items) {
     totalFee += item.driverFee
+    totalLoan += item.loanAmount
     if (item.containerSize === '40"') count40 += 1
     else if (item.containerSize === '45"') count45 += 1
     else count20 += 1
@@ -105,6 +107,7 @@ export default defineEventHandler(async (event) => {
       count40,
       count45,
       totalFee: round2(totalFee),
+      totalLoan: round2(totalLoan),
       unpaidFee: round2(unpaidFee),
       paidFee: round2(paidFee),
       unpaidIds: items.filter((item) => item.paymentStatus !== 'dibayar').map((item) => item.id),

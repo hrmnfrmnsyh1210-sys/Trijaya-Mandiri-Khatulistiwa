@@ -36,8 +36,10 @@ export default defineEventHandler(async (event) => {
       containerSize: data.containerSize,
       destination: data.destination,
       containerNo: data.containerNo,
+      ownerName: data.ownerName,
       vehicleId: data.vehicleId,
       driverFee: formatMoneyForDb(data.driverFee),
+      loanAmount: formatMoneyForDb(data.loanAmount),
       paymentStatus: data.paymentStatus,
       notes: data.notes,
     })
