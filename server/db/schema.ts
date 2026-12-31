@@ -185,8 +185,17 @@ export const driverLoads = mysqlTable('driver_loads', {
   ownerName: varchar('owner_name', { length: 190 }).notNull().default(''),
   vehicleId: int('vehicle_id'),
   driverFee: varchar('driver_fee', { length: 24 }).notNull().default('0'),
-  loanAmount: varchar('loan_amount', { length: 24 }).notNull().default('0'),
   paymentStatus: varchar('payment_status', { length: 24 }).notNull().default('belum_dibayar'),
+  notes: text('notes').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow(),
+})
+
+export const driverLoans = mysqlTable('driver_loans', {
+  id: int('id').autoincrement().primaryKey(),
+  loanDate: varchar('loan_date', { length: 10 }).notNull(),
+  driverName: varchar('driver_name', { length: 120 }).notNull(),
+  amount: varchar('amount', { length: 24 }).notNull().default('0'),
   notes: text('notes').notNull(),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow(),

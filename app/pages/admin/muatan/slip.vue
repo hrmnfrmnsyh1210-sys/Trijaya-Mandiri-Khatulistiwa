@@ -4,13 +4,15 @@ import {
   CheckCircle2,
   Container,
   Pencil,
+  Plus,
   Printer,
   RefreshCw,
+  Trash2,
   User,
   Wallet,
 } from 'lucide-vue-next'
 import type { SiteSettings } from '#shared/content'
-import { formatDateId, formatRupiah } from '#shared/documents'
+import { formatDateId, formatRupiah, todayIso } from '#shared/documents'
 import { currentMonthIso } from '#shared/expenses'
 import {
   CONTAINER_SIZE_BADGE_CLASSES,
@@ -21,6 +23,7 @@ import {
   LOAD_PAYMENT_STATUSES,
   type ContainerSize,
   type DriverLoadRecord,
+  type DriverLoanRecord,
   type LoadPaymentStatus,
 } from '#shared/loads'
 
@@ -39,11 +42,13 @@ interface SlipResponse {
     count45: number
     totalFee: number
     totalLoan: number
+    netAmount: number
     unpaidFee: number
     paidFee: number
     unpaidIds: number[]
   }
   items: DriverLoadRecord[]
+  loans: DriverLoanRecord[]
 }
 
 const route = useRoute()
@@ -81,6 +86,7 @@ const { data, pending, error, refresh } = await useFetch<SlipResponse>('/api/adm
 const slip = computed(() => data.value ?? null)
 const drivers = computed(() => slip.value?.drivers ?? [])
 const items = computed(() => slip.value?.items ?? [])
+const loans = computed(() => slip.value?.loans ?? [])
 const {
   page: currentPage,
   perPage,
@@ -95,6 +101,7 @@ const summary = computed(() => slip.value?.summary ?? {
   count45: 0,
   totalFee: 0,
   totalLoan: 0,
+  netAmount: 0,
   unpaidFee: 0,
   paidFee: 0,
   unpaidIds: [],
@@ -177,7 +184,6 @@ const editForm = reactive({
   containerNo: '',
   vehicleId: null as number | null,
   driverFee: '',
-  loanAmount: '',
   paymentStatus: 'belum_dibayar' as LoadPaymentStatus,
   notes: '',
 })
@@ -197,7 +203,6 @@ const openEditModal = (item: DriverLoadRecord) => {
   editForm.containerNo = item.containerNo
   editForm.vehicleId = item.vehicleId
   editForm.driverFee = String(item.driverFee || 0)
-  editForm.loanAmount = String(item.loanAmount || 0)
   editForm.paymentStatus = item.paymentStatus
   editForm.notes = item.notes
   editError.value = ''
@@ -219,7 +224,6 @@ const submitEdit = async () => {
         containerNo: editForm.containerNo.trim(),
         vehicleId: editForm.vehicleId,
         driverFee: parseFeeNumber(editForm.driverFee),
-        loanAmount: parseFeeNumber(editForm.loanAmount),
         paymentStatus: editForm.paymentStatus,
         notes: editForm.notes.trim(),
       },
@@ -231,6 +235,96 @@ const submitEdit = async () => {
     editError.value = err?.data?.message || 'Gagal memperbarui gaji supir.'
   } finally {
     savingEdit.value = false
+  }
+}
+
+/* ---------------- Pinjaman Supir ---------------- */
+const loanModalOpen = ref(false)
+const editingLoanId = ref<number | null>(null)
+const savingLoan = ref(false)
+const loanError = ref('')
+const loanForm = reactive({
+  loanDate: todayIso(),
+  driverName: '',
+  amount: '',
+  notes: '',
+})
+
+const openCreateLoan = () => {
+  editingLoanId.value = null
+  loanForm.loanDate = todayIso()
+  loanForm.driverName = selectedDriver.value || ''
+  loanForm.amount = ''
+  loanForm.notes = ''
+  loanError.value = ''
+  loanModalOpen.value = true
+}
+
+const openEditLoan = (loan: DriverLoanRecord) => {
+  editingLoanId.value = loan.id
+  loanForm.loanDate = loan.loanDate
+  loanForm.driverName = loan.driverName
+  loanForm.amount = String(loan.amount || 0)
+  loanForm.notes = loan.notes
+  loanError.value = ''
+  loanModalOpen.value = true
+}
+
+const submitLoan = async () => {
+  if (savingLoan.value) return
+  loanError.value = ''
+  const driverName = loanForm.driverName.trim()
+  const amount = parseFeeNumber(loanForm.amount)
+  if (!loanForm.loanDate) {
+    loanError.value = 'Pilih tanggal pinjaman.'
+    return
+  }
+  if (!driverName) {
+    loanError.value = 'Nama supir wajib diisi.'
+    return
+  }
+  if (amount <= 0) {
+    loanError.value = 'Jumlah pinjaman harus lebih dari 0.'
+    return
+  }
+  savingLoan.value = true
+  try {
+    const body = {
+      loanDate: loanForm.loanDate,
+      driverName,
+      amount,
+      notes: loanForm.notes.trim(),
+    }
+    if (editingLoanId.value) {
+      await $fetch(`/api/admin/loans/${editingLoanId.value}`, { method: 'PUT', body })
+      toast.success('Pinjaman supir diperbarui.')
+    } else {
+      await $fetch('/api/admin/loans', { method: 'POST', body })
+      toast.success('Pinjaman supir ditambahkan.')
+    }
+    loanModalOpen.value = false
+    await refresh()
+  } catch (err: any) {
+    loanError.value = err?.data?.message || 'Gagal menyimpan pinjaman supir.'
+  } finally {
+    savingLoan.value = false
+  }
+}
+
+const deleteLoanTarget = ref<DriverLoanRecord | null>(null)
+const deletingLoan = ref(false)
+const confirmDeleteLoan = async () => {
+  if (!deleteLoanTarget.value || deletingLoan.value) return
+  deletingLoan.value = true
+  try {
+    await $fetch(`/api/admin/loans/${deleteLoanTarget.value.id}`, { method: 'DELETE' })
+    toast.success('Pinjaman supir dihapus.')
+    deleteLoanTarget.value = null
+    await refresh()
+  } catch (err: any) {
+    toast.error(err?.data?.message || 'Gagal menghapus pinjaman supir.')
+  } finally {
+    deletingLoan.value = false
   }
 }
 </script>
@@ -418,7 +512,6 @@ const submitEdit = async () => {
               <th class="px-4 py-3.5">Feet</th>
               <th class="px-4 py-3.5">Tujuan</th>
               <th class="px-4 py-3.5 text-center">Status</th>
-              <th class="px-4 py-3.5 text-right">Peminjaman</th>
               <th class="px-4 py-3.5 text-right">Biaya Supir</th>
               <th class="px-5 py-3.5 text-right">Aksi</th>
             </tr>
@@ -458,9 +551,6 @@ const submitEdit = async () => {
                 </button>
               </td>
               <td class="px-4 py-3.5 text-right font-extrabold whitespace-nowrap text-ink">
-                {{ formatRupiah(item.loanAmount) }}
-              </td>
-              <td class="px-4 py-3.5 text-right font-extrabold whitespace-nowrap text-ink">
                 {{ formatRupiah(item.driverFee) }}
               </td>
               <td class="px-5 py-3.5 text-right whitespace-nowrap">
@@ -477,11 +567,8 @@ const submitEdit = async () => {
           </tbody>
           <tfoot class="border-t-2 border-black/[0.08] bg-[#f8faf8]">
             <tr>
-              <td :colspan="!selectedDriver ? 7 : 6" class="px-5 py-4 text-right text-[13px] font-extrabold uppercase tracking-[0.08em] text-ink">
-                Total Gaji Diterima
-              </td>
-              <td class="px-4 py-4 text-right font-bold whitespace-nowrap text-ink">
-                {{ formatRupiah(summary.totalLoan) }}
+              <td :colspan="!selectedDriver ? 6 : 5" class="px-5 py-4 text-right text-[13px] font-extrabold uppercase tracking-[0.08em] text-ink">
+                Total Red (Gaji)
               </td>
               <td class="px-4 py-4 text-right font-display text-[19px] font-extrabold whitespace-nowrap text-brand-dark">
                 {{ formatRupiah(summary.totalFee) }}
@@ -498,6 +585,193 @@ const submitEdit = async () => {
         :total-items="totalItems"
       />
     </div>
+
+    <!-- Pinjaman Supir -->
+    <div class="mt-6 overflow-hidden rounded-[28px] border border-black/[0.07] bg-white shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] px-6 py-4">
+        <div>
+          <p class="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-brand">Catatan Pinjaman</p>
+          <h2 class="mt-1 font-display text-[20px] font-extrabold tracking-[-0.03em] text-ink">Pinjaman Supir</h2>
+          <p class="mt-0.5 text-[12.5px] text-ink-soft">
+            {{ slip?.driverName || 'Semua Supir' }} · Periode: {{ slip?.periodLabel || '-' }}
+          </p>
+        </div>
+        <button
+          type="button"
+          class="inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2.5 text-[12.5px] font-bold text-white transition hover:bg-brand-dark"
+          @click="openCreateLoan"
+        >
+          <Plus class="h-4 w-4" />
+          <span>Tambah Pinjaman</span>
+        </button>
+      </div>
+
+      <div v-if="!loans.length" class="p-8 text-center">
+        <p class="font-display text-[16px] font-extrabold text-ink">Belum ada pinjaman supir</p>
+        <p class="mt-1 text-sm text-ink-soft">Tambahkan pinjaman dengan tanggal dan jumlahnya.</p>
+      </div>
+
+      <div v-else class="overflow-x-auto">
+        <table class="w-full min-w-[560px] text-left text-[13px]">
+          <thead class="border-b border-black/[0.06] bg-[#f8faf8] text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">
+            <tr>
+              <th class="px-5 py-3.5">Tanggal</th>
+              <th v-if="!selectedDriver" class="px-4 py-3.5">Supir</th>
+              <th class="px-4 py-3.5">Catatan</th>
+              <th class="px-4 py-3.5 text-right">Jumlah Pinjaman</th>
+              <th class="px-5 py-3.5 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-black/[0.05]">
+            <tr v-for="loan in loans" :key="loan.id">
+              <td class="px-5 py-3.5 whitespace-nowrap">
+                <p class="font-bold text-ink">{{ formatDateId(loan.loanDate) }}</p>
+                <p class="text-[11px] text-ink-soft">{{ formatDayNameId(loan.loanDate) }}</p>
+              </td>
+              <td v-if="!selectedDriver" class="px-4 py-3.5 font-extrabold text-ink">{{ loan.driverName }}</td>
+              <td class="px-4 py-3.5 text-ink-soft">{{ loan.notes || '—' }}</td>
+              <td class="px-4 py-3.5 text-right font-extrabold whitespace-nowrap text-ink">
+                {{ formatRupiah(loan.amount) }}
+              </td>
+              <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#eef4ef] text-ink-soft transition hover:bg-brand hover:text-white"
+                    title="Edit Pinjaman"
+                    @click="openEditLoan(loan)"
+                  >
+                    <Pencil class="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#fdecec] text-[#b42318] transition hover:bg-[#b42318] hover:text-white"
+                    title="Hapus Pinjaman"
+                    @click="deleteLoanTarget = loan"
+                  >
+                    <Trash2 class="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot class="border-t-2 border-black/[0.08] bg-[#f8faf8]">
+            <tr>
+              <td :colspan="!selectedDriver ? 3 : 2" class="px-5 py-4 text-right text-[13px] font-extrabold uppercase tracking-[0.08em] text-ink">
+                Total Pinjaman
+              </td>
+              <td class="px-4 py-4 text-right font-display text-[18px] font-extrabold whitespace-nowrap text-[#b42318]">
+                {{ formatRupiah(summary.totalLoan) }}
+              </td>
+              <td />
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="grid gap-2 border-t border-black/[0.06] bg-[#f8faf8] px-6 py-5 sm:max-w-md sm:ml-auto">
+        <div class="flex items-center justify-between gap-6 text-[13px]">
+          <span class="font-bold text-ink-soft">Red (Total Gaji)</span>
+          <span class="font-extrabold text-ink">{{ formatRupiah(summary.totalFee) }}</span>
+        </div>
+        <div class="flex items-center justify-between gap-6 rounded-xl bg-[#fdecec] px-3 py-2 text-[13px]">
+          <span class="font-bold text-[#b42318]">Pinjaman</span>
+          <span class="font-extrabold text-[#b42318]">{{ formatRupiah(summary.totalLoan) }}</span>
+        </div>
+        <div class="flex items-center justify-between gap-6 border-t border-black/10 pt-2 text-[14px]">
+          <span class="font-extrabold uppercase tracking-[0.08em] text-ink">Hasil</span>
+          <span
+            class="font-display text-[19px] font-extrabold"
+            :class="summary.netAmount < 0 ? 'text-[#b42318]' : 'text-brand-dark'"
+          >
+            {{ formatRupiah(summary.netAmount) }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Pinjaman Supir -->
+    <AdminModal
+      :open="loanModalOpen"
+      :title="editingLoanId ? 'Edit Pinjaman Supir' : 'Tambah Pinjaman Supir'"
+      description="Catat tanggal dan jumlah pinjaman supir untuk periode gaji ini."
+      size="md"
+      @close="loanModalOpen = false"
+    >
+      <div v-if="loanError" class="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[12.5px] font-medium text-red-700">
+        {{ loanError }}
+      </div>
+      <form id="loan-slip-form" class="space-y-3.5" @submit.prevent="submitLoan">
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="block">
+            <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Tanggal *</span>
+            <input
+              v-model="loanForm.loanDate"
+              type="date"
+              class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[13px] font-semibold text-ink outline-none focus:border-brand focus:bg-white"
+            />
+          </label>
+          <label class="block">
+            <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Supir *</span>
+            <input
+              v-model="loanForm.driverName"
+              list="loan-driver-options"
+              type="text"
+              class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[13px] font-semibold text-ink outline-none focus:border-brand focus:bg-white"
+            />
+            <datalist id="loan-driver-options">
+              <option v-for="name in drivers" :key="name" :value="name" />
+            </datalist>
+          </label>
+        </div>
+        <label class="block">
+          <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Jumlah Pinjaman (Rp) *</span>
+          <input
+            v-model="loanForm.amount"
+            type="text"
+            inputmode="numeric"
+            class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[14px] font-extrabold text-ink outline-none focus:border-brand focus:bg-white"
+            placeholder="Contoh: 1275000"
+          />
+        </label>
+        <label class="block">
+          <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Catatan</span>
+          <textarea
+            v-model="loanForm.notes"
+            rows="2"
+            class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[13px] text-ink outline-none focus:border-brand focus:bg-white"
+            placeholder="Catatan tambahan..."
+          />
+        </label>
+      </form>
+      <template #footer>
+        <button
+          type="button"
+          class="rounded-full border border-black/10 bg-white px-5 py-2.5 text-[12.5px] font-bold text-ink-soft"
+          @click="loanModalOpen = false"
+        >
+          Batal
+        </button>
+        <button
+          type="submit"
+          form="loan-slip-form"
+          class="rounded-full bg-brand px-6 py-2.5 text-[12.5px] font-bold text-white hover:bg-brand-dark disabled:opacity-60"
+          :disabled="savingLoan"
+        >
+          {{ savingLoan ? 'Menyimpan...' : 'Simpan Pinjaman' }}
+        </button>
+      </template>
+    </AdminModal>
+
+    <AdminConfirm
+      :open="Boolean(deleteLoanTarget)"
+      title="Hapus pinjaman supir?"
+      :message="deleteLoanTarget ? `Pinjaman ${formatRupiah(deleteLoanTarget.amount)} tanggal ${formatDateId(deleteLoanTarget.loanDate)} akan dihapus.` : ''"
+      confirm-label="Ya, Hapus"
+      :busy="deletingLoan"
+      @cancel="deleteLoanTarget = null"
+      @confirm="confirmDeleteLoan"
+    />
 
     <!-- Modal Edit Gaji Supir -->
     <AdminModal
@@ -530,19 +804,6 @@ const submitEdit = async () => {
               placeholder="Contoh: 1500000"
             />
           </label>
-          <label class="block">
-            <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Peminjaman (Rp)</span>
-            <input
-              v-model="editForm.loanAmount"
-              type="text"
-              inputmode="numeric"
-              class="w-full rounded-2xl border border-black/10 bg-[#f8faf8] px-3.5 py-2.5 text-[14px] font-extrabold text-ink outline-none focus:border-brand focus:bg-white"
-              placeholder="Contoh: 500000"
-            />
-          </label>
-        </div>
-
-        <div class="grid gap-3 sm:grid-cols-2">
           <label class="block">
             <span class="mb-1 block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Status Bayar</span>
             <select

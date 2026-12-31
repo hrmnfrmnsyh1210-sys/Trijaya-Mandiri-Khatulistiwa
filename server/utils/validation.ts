@@ -452,7 +452,6 @@ export const driverLoadSchema = z.object({
   ownerName: z.string().trim().max(190, 'Nama pemilik maksimal 190 karakter').optional().default(''),
   vehicleId: nullableVehicleIdSchema,
   driverFee: moneyRule.optional().default(0),
-  loanAmount: moneyRule.optional().default(0),
   paymentStatus: z.enum(LOAD_PAYMENT_STATUSES).optional().default('belum_dibayar'),
   notes: z.string().trim().max(1000, 'Catatan maksimal 1000 karakter').optional().default(''),
 })
@@ -462,6 +461,17 @@ export const driverLoadBatchSchema = z.object({
     .array(driverLoadSchema)
     .min(1, 'Tambahkan minimal satu baris muatan')
     .max(100, 'Maksimal 100 muatan per penyimpanan'),
+})
+
+export const driverLoanSchema = z.object({
+  loanDate: isoDateRule,
+  driverName: z
+    .string({ required_error: 'Nama supir wajib diisi' })
+    .trim()
+    .min(1, 'Nama supir wajib diisi')
+    .max(120, 'Nama supir maksimal 120 karakter'),
+  amount: moneyRule.positive('Jumlah pinjaman harus lebih dari 0'),
+  notes: z.string().trim().max(1000, 'Catatan maksimal 1000 karakter').optional().default(''),
 })
 
 export const driverLoadMarkPaidSchema = z.object({

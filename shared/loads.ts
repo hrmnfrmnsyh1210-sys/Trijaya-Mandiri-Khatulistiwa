@@ -42,6 +42,16 @@ export interface DriverLoadPhotoRecord {
   createdAt?: string | Date
 }
 
+export interface DriverLoanRecord {
+  id: number
+  loanDate: string
+  driverName: string
+  amount: number
+  notes: string
+  createdAt?: string | Date
+  updatedAt?: string | Date
+}
+
 export interface DriverLoadRecord {
   id: number
   loadDate: string
@@ -53,7 +63,6 @@ export interface DriverLoadRecord {
   vehicleId: number | null
   vehiclePlateNumber: string
   driverFee: number
-  loanAmount: number
   paymentStatus: LoadPaymentStatus
   notes: string
   photoCount: number
@@ -181,7 +190,6 @@ export function buildLoadsCsv(items: DriverLoadRecord[]): string {
     'Pemilik',
     'Armada',
     'Biaya Supir',
-    'Peminjaman',
     'Status Pembayaran',
     'Catatan',
   ]
@@ -195,7 +203,6 @@ export function buildLoadsCsv(items: DriverLoadRecord[]): string {
     item.ownerName,
     item.vehiclePlateNumber,
     item.driverFee,
-    item.loanAmount,
     LOAD_PAYMENT_STATUS_LABELS[item.paymentStatus] || item.paymentStatus,
     item.notes,
   ])

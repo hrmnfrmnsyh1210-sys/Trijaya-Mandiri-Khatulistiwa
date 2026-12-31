@@ -1,7 +1,7 @@
 import { asc } from 'drizzle-orm'
 import { BULAN_INDONESIA, formatDateId } from '#shared/documents'
 import { LOAD_PAYMENT_STATUSES } from '#shared/loads'
-import { driverLoads, siteSettings, vehicles } from '../../../db/schema'
+import { driverLoads, driverLoans, siteSettings, vehicles } from '../../../db/schema'
 
 const round2 = (value: number) => Math.round((Number(value) || 0) * 100) / 100
 
@@ -21,11 +21,15 @@ export default defineEventHandler(async (event) => {
     : ''
   const statusFilter = typeof query.status === 'string' ? query.status.trim() : ''
 
-  const [loadRows, vehicleRows, settingRows] = await Promise.all([
+  const [loadRows, loanRows, vehicleRows, settingRows] = await Promise.all([
     db
       .select()
       .from(driverLoads)
       .orderBy(asc(driverLoads.loadDate), asc(driverLoads.id)),
+    db
+      .select()
+      .from(driverLoans)
+      .orderBy(asc(driverLoans.loanDate), asc(driverLoans.id)),
     db
       .select({ id: vehicles.id, plateNumber: vehicles.plateNumber })
       .from(vehicles),
@@ -36,7 +40,7 @@ export default defineEventHandler(async (event) => {
   const vehicleMap = new Map(vehicleRows.map((v) => [v.id, v]))
 
   const driverSet = new Map<string, string>()
-  for (const row of loadRows) {
+  for (const row of [...loadRows, ...loanRows]) {
     const clean = row.driverName.trim()
     if (clean) driverSet.set(clean.toLowerCase(), clean)
   }
@@ -64,19 +68,29 @@ export default defineEventHandler(async (event) => {
   let count40 = 0
   let count45 = 0
   let totalFee = 0
-  let totalLoan = 0
   let unpaidFee = 0
   let paidFee = 0
 
   for (const item of items) {
     totalFee += item.driverFee
-    totalLoan += item.loanAmount
     if (item.containerSize === '40"') count40 += 1
     else if (item.containerSize === '45"') count45 += 1
     else count20 += 1
     if (item.paymentStatus === 'dibayar') paidFee += item.driverFee
     else unpaidFee += item.driverFee
   }
+
+  const loans = loanRows
+    .map((row) => mapDriverLoanRow(row))
+    .filter((loan) => {
+      if (normalizedDriver && loan.driverName.toLowerCase() !== normalizedDriver) return false
+      if (monthFilter && !loan.loanDate.startsWith(monthFilter)) return false
+      if (dateFromFilter && loan.loanDate < dateFromFilter) return false
+      if (dateToFilter && loan.loanDate > dateToFilter) return false
+      return true
+    })
+
+  const totalLoan = loans.reduce((sum, loan) => sum + loan.amount, 0)
 
   let periodLabel = 'Semua Periode'
   if (dateFromFilter && dateToFilter) {
@@ -108,10 +122,12 @@ export default defineEventHandler(async (event) => {
       count45,
       totalFee: round2(totalFee),
       totalLoan: round2(totalLoan),
+      netAmount: round2(totalFee - totalLoan),
       unpaidFee: round2(unpaidFee),
       paidFee: round2(paidFee),
       unpaidIds: items.filter((item) => item.paymentStatus !== 'dibayar').map((item) => item.id),
     },
     items,
+    loans,
   }
 })

@@ -214,7 +214,6 @@ const submitCreate = async () => {
       ownerName: row.ownerName.trim(),
       vehicleId: row.vehicleId ? Number(row.vehicleId) : null,
       driverFee: 0,
-      loanAmount: 0,
       paymentStatus: 'belum_dibayar' as LoadPaymentStatus,
       notes: row.notes.trim(),
     }))
@@ -260,7 +259,6 @@ const editForm = reactive({
   ownerName: '',
   vehicleId: '',
   driverFee: 0,
-  loanAmount: 0,
   paymentStatus: 'belum_dibayar' as LoadPaymentStatus,
   notes: '',
 })
@@ -275,7 +273,6 @@ const openEditModal = (item: DriverLoadRecord) => {
   editForm.ownerName = item.ownerName || ''
   editForm.vehicleId = item.vehicleId ? String(item.vehicleId) : ''
   editForm.driverFee = item.driverFee || 0
-  editForm.loanAmount = item.loanAmount || 0
   editForm.paymentStatus = item.paymentStatus
   editForm.notes = item.notes
   editPhotos.value = [...(item.photos || [])]
@@ -299,7 +296,6 @@ const submitEdit = async () => {
         ownerName: editForm.ownerName.trim(),
         vehicleId: editForm.vehicleId ? Number(editForm.vehicleId) : null,
         driverFee: editForm.driverFee,
-        loanAmount: editForm.loanAmount,
         paymentStatus: editForm.paymentStatus,
         notes: editForm.notes.trim(),
       },

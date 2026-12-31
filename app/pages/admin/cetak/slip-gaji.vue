@@ -6,6 +6,7 @@ import {
   formatDayNameId,
   LOAD_PAYMENT_STATUS_LABELS,
   type DriverLoadRecord,
+  type DriverLoanRecord,
 } from '#shared/loads'
 
 definePageMeta({ layout: false, middleware: 'auth' })
@@ -21,10 +22,12 @@ interface SlipResponse {
     count45: number
     totalFee: number
     totalLoan: number
+    netAmount: number
     unpaidFee: number
     paidFee: number
   }
   items: DriverLoadRecord[]
+  loans: DriverLoanRecord[]
 }
 
 const route = useRoute()
@@ -45,6 +48,7 @@ const { data, error } = await useFetch<SlipResponse>('/api/admin/loads/slip', {
 })
 
 const slip = computed(() => data.value ?? null)
+const loans = computed(() => slip.value?.loans ?? [])
 const settings = computed(() => slip.value?.settings ?? null)
 const showDriverColumn = computed(() => !route.query.driver)
 const printedDate = formatDateId(todayIso())
@@ -169,7 +173,6 @@ onMounted(() => {
                 <th class="col-size">Feet</th>
                 <th>Tujuan &amp; Keterangan</th>
                 <th class="col-status">Status</th>
-                <th class="col-money">Peminjaman</th>
                 <th class="col-money">Biaya / Gaji</th>
               </tr>
             </thead>
@@ -189,18 +192,66 @@ onMounted(() => {
                   </div>
                 </td>
                 <td class="center nowrap">{{ LOAD_PAYMENT_STATUS_LABELS[item.paymentStatus] }}</td>
-                <td class="right nowrap"><strong>{{ formatRupiah(item.loanAmount) }}</strong></td>
                 <td class="right nowrap"><strong>{{ formatRupiah(item.driverFee) }}</strong></td>
               </tr>
             </tbody>
             <tfoot>
               <tr class="total-row">
-                <td :colspan="showDriverColumn ? 7 : 6" class="right">TOTAL GAJI DITERIMA</td>
-                <td class="right nowrap">{{ formatRupiah(slip.summary.totalLoan) }}</td>
+                <td :colspan="showDriverColumn ? 6 : 5" class="right">TOTAL RED (GAJI)</td>
                 <td class="right nowrap">{{ formatRupiah(slip.summary.totalFee) }}</td>
               </tr>
             </tfoot>
           </table>
+        </section>
+
+        <!-- Pinjaman Supir -->
+        <section class="section-block">
+          <h3 class="section-title">Pinjaman Supir</h3>
+          <p v-if="!loans.length" class="empty-note">
+            Tidak ada pinjaman supir pada periode ini.
+          </p>
+          <table v-else class="doc-table loan-table">
+            <thead>
+              <tr>
+                <th class="col-date">Tanggal</th>
+                <th v-if="showDriverColumn" class="col-driver">Supir</th>
+                <th>Catatan</th>
+                <th class="col-money">Jumlah Pinjaman</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="loan in loans" :key="loan.id">
+                <td class="nowrap">
+                  <strong>{{ formatDateShort(loan.loanDate) }}</strong>
+                  <div class="sub-line">{{ formatDayNameId(loan.loanDate) }}</div>
+                </td>
+                <td v-if="showDriverColumn"><strong>{{ loan.driverName }}</strong></td>
+                <td>{{ loan.notes || '—' }}</td>
+                <td class="right nowrap"><strong>{{ formatRupiah(loan.amount) }}</strong></td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="total-row">
+                <td :colspan="showDriverColumn ? 3 : 2" class="right">TOTAL PINJAMAN</td>
+                <td class="right nowrap">{{ formatRupiah(slip.summary.totalLoan) }}</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div class="loan-summary">
+            <div class="loan-summary-row">
+              <span>Red</span>
+              <strong>{{ formatRupiah(slip.summary.totalFee) }}</strong>
+            </div>
+            <div class="loan-summary-row loan-summary-row--loan">
+              <span>Pinjaman</span>
+              <strong>{{ formatRupiah(slip.summary.totalLoan) }}</strong>
+            </div>
+            <div class="loan-summary-row loan-summary-row--result">
+              <span>Hasil</span>
+              <strong>{{ formatRupiah(slip.summary.netAmount) }}</strong>
+            </div>
+          </div>
         </section>
 
         <!-- Tanda tangan dua kolom -->
@@ -511,6 +562,40 @@ onMounted(() => {
   font-weight: 800;
   color: #0f1f16;
   border-top: 2px solid #009444;
+}
+
+.loan-table .col-money { width: 140px; }
+
+.loan-summary {
+  margin-top: 10px;
+  margin-left: auto;
+  width: 240px;
+  border: 1px solid #d9e1db;
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 11.5px;
+}
+
+.loan-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  border-bottom: 1px solid #e8eeea;
+}
+
+.loan-summary-row:last-child { border-bottom: 0; }
+
+.loan-summary-row--loan {
+  background: #fdecec;
+  color: #b42318;
+}
+
+.loan-summary-row--result {
+  background: #edf9f1;
+  font-size: 12.5px;
+  font-weight: 800;
 }
 
 .sig-grid {

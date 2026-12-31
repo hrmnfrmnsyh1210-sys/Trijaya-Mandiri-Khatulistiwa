@@ -200,7 +200,6 @@ export const DDL_STATEMENTS: string[] = [
     \`owner_name\` VARCHAR(190) NOT NULL DEFAULT '',
     \`vehicle_id\` INT NULL DEFAULT NULL,
     \`driver_fee\` VARCHAR(24) NOT NULL DEFAULT '0',
-    \`loan_amount\` VARCHAR(24) NOT NULL DEFAULT '0',
     \`payment_status\` VARCHAR(24) NOT NULL DEFAULT 'belum_dibayar',
     \`notes\` TEXT NOT NULL,
     \`created_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -208,6 +207,18 @@ export const DDL_STATEMENTS: string[] = [
     INDEX \`driver_loads_load_date_idx\` (\`load_date\`),
     INDEX \`driver_loads_driver_name_idx\` (\`driver_name\`),
     INDEX \`driver_loads_payment_status_idx\` (\`payment_status\`)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+  `CREATE TABLE IF NOT EXISTS \`driver_loans\` (
+    \`id\` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    \`loan_date\` VARCHAR(10) NOT NULL,
+    \`driver_name\` VARCHAR(120) NOT NULL,
+    \`amount\` VARCHAR(24) NOT NULL DEFAULT '0',
+    \`notes\` TEXT NOT NULL,
+    \`created_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    \`updated_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX \`driver_loans_loan_date_idx\` (\`loan_date\`),
+    INDEX \`driver_loans_driver_name_idx\` (\`driver_name\`)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
   `CREATE TABLE IF NOT EXISTS \`driver_load_photos\` (
@@ -226,5 +237,4 @@ export const DDL_STATEMENTS: string[] = [
 
   // Kolom tambahan untuk tabel yang sudah ada (error duplikat diabaikan oleh migrate).
   `ALTER TABLE \`driver_loads\` ADD COLUMN \`owner_name\` VARCHAR(190) NOT NULL DEFAULT ''`,
-  `ALTER TABLE \`driver_loads\` ADD COLUMN \`loan_amount\` VARCHAR(24) NOT NULL DEFAULT '0'`,
 ]
