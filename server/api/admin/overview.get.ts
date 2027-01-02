@@ -8,6 +8,7 @@ import {
 import {
   documents,
   driverLoads,
+  driverLoans,
   inquiries,
   vehicleExpenses,
   vehicles,
@@ -42,6 +43,7 @@ export default defineEventHandler(async (event) => {
     expenseRows,
     recentExpenses,
     loadRows,
+    loanRows,
   ] = await Promise.all([
     db
       .select({ status: inquiries.status, total: count() })
@@ -100,6 +102,12 @@ export default defineEventHandler(async (event) => {
         driverFee: driverLoads.driverFee,
       })
       .from(driverLoads),
+    db
+      .select({
+        loanDate: driverLoans.loanDate,
+        amount: driverLoans.amount,
+      })
+      .from(driverLoans),
   ])
 
   const vehicleMap = new Map(vehicleRows.map((v) => [v.id, v]))
@@ -133,6 +141,10 @@ export default defineEventHandler(async (event) => {
     const y = String(row.loadDate || '').slice(0, 4)
     if (/^\d{4}$/.test(y)) yearSet.add(y)
   }
+  for (const row of loanRows) {
+    const y = String(row.loanDate || '').slice(0, 4)
+    if (/^\d{4}$/.test(y)) yearSet.add(y)
+  }
   const availableYears = Array.from(yearSet).sort((a, b) => Number(b) - Number(a))
 
   // Pendapatan & pengeluaran bulan ini (berdasarkan tanggal hari ini)
@@ -157,20 +169,27 @@ export default defineEventHandler(async (event) => {
     monthlyExpenseCount += 1
   }
 
-  let monthlyDriverSalary = 0
+  let monthlyDriverGross = 0
   let monthlyDriverSalaryCount = 0
   for (const row of loadRows) {
     if (!String(row.loadDate || '').startsWith(currentMonth)) continue
     const fee = Number(row.driverFee) || 0
     if (fee <= 0) continue
-    monthlyDriverSalary += fee
+    monthlyDriverGross += fee
     monthlyDriverSalaryCount += 1
+  }
+  let monthlyDriverLoan = 0
+  for (const row of loanRows) {
+    if (!String(row.loanDate || '').startsWith(currentMonth)) continue
+    monthlyDriverLoan += Number(row.amount) || 0
   }
 
   monthlyBilled = round2(monthlyBilled)
   monthlyPaid = round2(monthlyPaid)
   monthlyVehicleExpense = round2(monthlyVehicleExpense)
-  monthlyDriverSalary = round2(monthlyDriverSalary)
+  monthlyDriverGross = round2(monthlyDriverGross)
+  monthlyDriverLoan = round2(monthlyDriverLoan)
+  const monthlyDriverSalary = round2(monthlyDriverGross - monthlyDriverLoan)
   const monthlyExpense = round2(monthlyVehicleExpense + monthlyDriverSalary)
   const monthlyProfit = round2(monthlyPaid - monthlyExpense)
 
@@ -199,20 +218,25 @@ export default defineEventHandler(async (event) => {
       expenseCount += 1
     }
 
-    let driverSalary = 0
+    let driverGross = 0
     let driverSalaryCount = 0
     for (const row of loadRows) {
       if (!String(row.loadDate || '').startsWith(key)) continue
       const fee = Number(row.driverFee) || 0
       if (fee <= 0) continue
-      driverSalary += fee
+      driverGross += fee
       driverSalaryCount += 1
+    }
+    let driverLoan = 0
+    for (const row of loanRows) {
+      if (!String(row.loanDate || '').startsWith(key)) continue
+      driverLoan += Number(row.amount) || 0
     }
 
     const rBilled = round2(billed)
     const rPaid = round2(paid)
     const rVehicleExpense = round2(expense)
-    const rDriverSalary = round2(driverSalary)
+    const rDriverSalary = round2(driverGross - driverLoan)
     const rExpense = round2(rVehicleExpense + rDriverSalary)
 
     return {
@@ -252,19 +276,28 @@ export default defineEventHandler(async (event) => {
     curr.count += 1
     catMap.set(cat, curr)
   }
+  let yearlyDriverGross = 0
+  let yearlyDriverLoadCount = 0
   for (const row of loadRows) {
     if (!String(row.loadDate || '').startsWith(`${selectedYear}-`)) continue
     const fee = Number(row.driverFee) || 0
     if (fee <= 0) continue
-    const curr = catMap.get('gaji_supir') || {
+    yearlyDriverGross += fee
+    yearlyDriverLoadCount += 1
+  }
+  let yearlyDriverLoan = 0
+  for (const row of loanRows) {
+    if (!String(row.loanDate || '').startsWith(`${selectedYear}-`)) continue
+    yearlyDriverLoan += Number(row.amount) || 0
+  }
+  const yearlyDriverNetSalary = round2(yearlyDriverGross - yearlyDriverLoan)
+  if (yearlyDriverLoadCount > 0 || yearlyDriverLoan > 0) {
+    catMap.set('gaji_supir', {
       category: 'gaji_supir',
-      label: 'Gaji Supir (Muatan)',
-      total: 0,
-      count: 0,
-    }
-    curr.total += fee
-    curr.count += 1
-    catMap.set('gaji_supir', curr)
+      label: 'Gaji Supir (Setelah Pinjaman)',
+      total: yearlyDriverNetSalary,
+      count: yearlyDriverLoadCount,
+    })
   }
   const expenseByCategory = Array.from(catMap.values())
     .map((item) => ({ ...item, total: round2(item.total) }))
@@ -293,6 +326,8 @@ export default defineEventHandler(async (event) => {
       monthlyPaid,
       monthlyInvoiceCount,
       monthlyVehicleExpense,
+      monthlyDriverGross,
+      monthlyDriverLoan,
       monthlyDriverSalary,
       monthlyDriverSalaryCount,
       monthlyExpense,

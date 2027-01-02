@@ -21,6 +21,9 @@ interface SummaryReportResponse {
     vehicleExpenseTotal: number
     loadCount: number
     driverSalaryCount: number
+    driverGrossSalaryTotal?: number
+    driverLoanCount?: number
+    driverLoanTotal?: number
     driverSalaryTotal: number
     totalExpense: number
     profit: number
@@ -152,9 +155,14 @@ useHead({
             <p class="kpi-sub">{{ report.summary.vehicleExpenseCount }} transaksi</p>
           </div>
           <div class="kpi-card">
-            <p class="kpi-label">Gaji Supir (Muatan)</p>
+            <p class="kpi-label">Gaji Supir (Bersih)</p>
             <p class="kpi-value">{{ formatRupiah(report.summary.driverSalaryTotal) }}</p>
-            <p class="kpi-sub">{{ report.summary.loadCount }} muatan</p>
+            <p class="kpi-sub">
+              <template v-if="(report.summary.driverLoanTotal ?? 0) > 0">
+                Red {{ formatRupiah(report.summary.driverGrossSalaryTotal ?? 0) }} − Pinj {{ formatRupiah(report.summary.driverLoanTotal ?? 0) }}
+              </template>
+              <template v-else>{{ report.summary.loadCount }} muatan</template>
+            </p>
           </div>
           <div class="kpi-card" :class="report.summary.profit >= 0 ? 'kpi-card--green' : 'kpi-card--red'">
             <p class="kpi-label">Laba Bersih</p>
@@ -250,8 +258,16 @@ useHead({
               </tr>
             </tbody>
             <tfoot>
+              <tr v-if="(report.summary.driverLoanTotal ?? 0) > 0">
+                <td colspan="5" class="right">Total Red (Kotor)</td>
+                <td class="right nowrap">{{ formatRupiah(report.summary.driverGrossSalaryTotal ?? 0) }}</td>
+              </tr>
+              <tr v-if="(report.summary.driverLoanTotal ?? 0) > 0">
+                <td colspan="5" class="right">Potongan Pinjaman Supir ({{ report.summary.driverLoanCount ?? 0 }} catatan)</td>
+                <td class="right nowrap">- {{ formatRupiah(report.summary.driverLoanTotal ?? 0) }}</td>
+              </tr>
               <tr class="total-row">
-                <td colspan="5" class="right">TOTAL GAJI SUPIR</td>
+                <td colspan="5" class="right">TOTAL GAJI SUPIR (SETELAH PINJAMAN)</td>
                 <td class="right nowrap">{{ formatRupiah(report.summary.driverSalaryTotal) }}</td>
               </tr>
             </tfoot>

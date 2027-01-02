@@ -4,6 +4,7 @@ import { EXPENSE_CATEGORY_LABELS, type ExpenseCategory } from '#shared/expenses'
 import {
   documents,
   driverLoads,
+  driverLoans,
   siteSettings,
   vehicleExpenses,
   vehicles,
@@ -36,7 +37,7 @@ export default defineEventHandler(async (event) => {
   const start = dateFrom <= dateTo ? dateFrom : dateTo
   const end = dateFrom <= dateTo ? dateTo : dateFrom
 
-  const [documentRows, expenseRows, loadRows, vehicleRows, settingRows] = await Promise.all([
+  const [documentRows, expenseRows, loadRows, loanRows, vehicleRows, settingRows] = await Promise.all([
     db
       .select({
         id: documents.id,
@@ -73,6 +74,16 @@ export default defineEventHandler(async (event) => {
       })
       .from(driverLoads)
       .orderBy(asc(driverLoads.loadDate), asc(driverLoads.id)),
+    db
+      .select({
+        id: driverLoans.id,
+        loanDate: driverLoans.loanDate,
+        driverName: driverLoans.driverName,
+        amount: driverLoans.amount,
+        notes: driverLoans.notes,
+      })
+      .from(driverLoans)
+      .orderBy(asc(driverLoans.loanDate), asc(driverLoans.id)),
     db
       .select({ id: vehicles.id, plateNumber: vehicles.plateNumber, name: vehicles.name })
       .from(vehicles),
@@ -135,12 +146,26 @@ export default defineEventHandler(async (event) => {
       paymentStatus: row.paymentStatus,
     }))
 
-  const driverSalaryTotal = round2(loads.reduce((sum, l) => sum + l.driverFee, 0))
+  const driverGrossSalaryTotal = round2(loads.reduce((sum, l) => sum + l.driverFee, 0))
+
+  // Driver loans in range
+  const loans = loanRows
+    .filter((row) => inRange(String(row.loanDate || '')))
+    .map((row) => ({
+      id: row.id,
+      loanDate: row.loanDate,
+      driverName: row.driverName,
+      amount: round2(Number(row.amount) || 0),
+      notes: row.notes,
+    }))
+
+  const driverLoanTotal = round2(loans.reduce((sum, l) => sum + l.amount, 0))
+  const driverSalaryTotal = round2(driverGrossSalaryTotal - driverLoanTotal)
   const totalExpense = round2(vehicleExpenseTotal + driverSalaryTotal)
   const profit = round2(totalPaid - totalExpense)
   const profitBilled = round2(totalBilled - totalExpense)
 
-  // Category breakdown (including Gaji Supir)
+  // Category breakdown (including net Gaji Supir after loans)
   const catMap = new Map<string, { category: string; label: string; count: number; total: number }>()
   for (const e of expenses) {
     const curr = catMap.get(e.category) || {
@@ -154,10 +179,10 @@ export default defineEventHandler(async (event) => {
     catMap.set(e.category, curr)
   }
   const paidLoadRows = loads.filter((l) => l.driverFee > 0)
-  if (paidLoadRows.length) {
+  if (paidLoadRows.length || loans.length) {
     catMap.set('gaji_supir', {
       category: 'gaji_supir',
-      label: 'Gaji Supir (Muatan)',
+      label: 'Gaji Supir (Setelah Pinjaman)',
       count: paidLoadRows.length,
       total: driverSalaryTotal,
     })
@@ -183,6 +208,9 @@ export default defineEventHandler(async (event) => {
       vehicleExpenseTotal,
       loadCount: loads.length,
       driverSalaryCount: paidLoadRows.length,
+      driverGrossSalaryTotal,
+      driverLoanCount: loans.length,
+      driverLoanTotal,
       driverSalaryTotal,
       totalExpense,
       profit,
@@ -192,5 +220,6 @@ export default defineEventHandler(async (event) => {
     invoices,
     expenses,
     loads,
+    loans,
   }
 })

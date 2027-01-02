@@ -180,6 +180,9 @@ interface SummaryReportData {
     vehicleExpenseTotal: number
     loadCount: number
     driverSalaryCount: number
+    driverGrossSalaryTotal?: number
+    driverLoanCount?: number
+    driverLoanTotal?: number
     driverSalaryTotal: number
     totalExpense: number
     profit: number
@@ -187,7 +190,7 @@ interface SummaryReportData {
   }
 }
 
-const { data: periodReportData, pending: periodReportPending } = await useFetch<SummaryReportData>(
+const { data: periodReportData, pending: periodReportPending, refresh: refreshPeriodReport } = await useFetch<SummaryReportData>(
   '/api/admin/summary-report',
   {
     key: 'admin-dashboard-summary-report',
@@ -199,6 +202,13 @@ const { data: periodReportData, pending: periodReportPending } = await useFetch<
 )
 
 const periodSummary = computed(() => periodReportData.value?.summary ?? null)
+const reportPeriodTag = computed(() => {
+  if (reportPreset.value === 'week') return 'Minggu Ini'
+  if (reportPreset.value === '30_days') return '30 Hari'
+  if (reportPreset.value === 'month') return 'Bulan Ini'
+  return 'Periode Dipilih'
+})
+const refreshAll = () => Promise.all([refresh(), refreshPeriodReport()])
 const summaryPrintUrl = computed(
   () => `/admin/cetak/laporan-ringkasan?dateFrom=${encodeURIComponent(reportFrom.value)}&dateTo=${encodeURIComponent(reportTo.value)}`,
 )
@@ -211,7 +221,9 @@ const exportSummaryCsv = () => {
     ['Pendapatan Invoice (Diterima)', s.invoiceCount, s.totalPaid],
     ['Tagihan Invoice (Total)', s.invoiceCount, s.totalBilled],
     ['Pengeluaran Armada', s.vehicleExpenseCount, s.vehicleExpenseTotal],
-    ['Gaji Supir (Muatan)', s.driverSalaryCount, s.driverSalaryTotal],
+    ['Gaji Supir (Kotor / Red)', s.driverSalaryCount, s.driverGrossSalaryTotal ?? s.driverSalaryTotal],
+    ['Potongan Pinjaman Supir', s.driverLoanCount ?? 0, s.driverLoanTotal ?? 0],
+    ['Gaji Supir (Bersih / Setelah Pinjaman)', s.driverSalaryCount, s.driverSalaryTotal],
     ['Total Pengeluaran', s.vehicleExpenseCount + s.driverSalaryCount, s.totalExpense],
     ['Laba Bersih', '', s.profit],
   ]
@@ -231,15 +243,19 @@ const stats = computed(() => data.value?.stats)
 const series = computed(() => data.value?.monthlySeries ?? [])
 const categories = computed(() => data.value?.expenseByCategory ?? [])
 
-const monthlyRevenuePrimary = computed(() =>
-  chartMetric.value === 'billed' ? (stats.value?.monthlyBilled ?? 0) : (stats.value?.monthlyPaid ?? 0),
-)
+const monthlyRevenuePrimary = computed(() => {
+  const p = periodSummary.value
+  if (!p) return 0
+  return chartMetric.value === 'billed' ? p.totalBilled : p.totalPaid
+})
 const yearlyRevenuePrimary = computed(() =>
   chartMetric.value === 'billed' ? (stats.value?.yearlyBilled ?? 0) : (stats.value?.yearlyPaid ?? 0),
 )
-const monthlyProfitDisplay = computed(() =>
-  monthlyRevenuePrimary.value - (stats.value?.monthlyExpense ?? 0),
-)
+const monthlyProfitDisplay = computed(() => {
+  const p = periodSummary.value
+  if (!p) return 0
+  return monthlyRevenuePrimary.value - p.totalExpense
+})
 const yearlyProfitDisplay = computed(() =>
   yearlyRevenuePrimary.value - (stats.value?.yearlyExpense ?? 0),
 )
@@ -251,15 +267,17 @@ const profitMargin = computed(() => {
 
 const cards = computed(() => {
   const s = stats.value
+  const p = periodSummary.value
+  const tag = reportPeriodTag.value
   const profit = monthlyProfitDisplay.value
   return [
     {
-      label: chartMetric.value === 'billed' ? 'Tagihan Invoice (Bulan Ini)' : 'Pendapatan Invoice (Bulan Ini)',
-      value: s ? formatRupiah(monthlyRevenuePrimary.value) : '—',
-      sub: s
+      label: chartMetric.value === 'billed' ? `Tagihan Invoice (${tag})` : `Pendapatan Invoice (${tag})`,
+      value: p ? formatRupiah(monthlyRevenuePrimary.value) : '—',
+      sub: p
         ? (chartMetric.value === 'billed'
-            ? `${s.monthlyInvoiceCount} invoice · Diterima ${formatRupiah(s.monthlyPaid)}`
-            : `${s.monthlyInvoiceCount} invoice · Tagihan ${formatRupiah(s.monthlyBilled)}`)
+            ? `${p.invoiceCount} invoice · Diterima ${formatRupiah(p.totalPaid)}`
+            : `${p.invoiceCount} invoice · Tagihan ${formatRupiah(p.totalBilled)}`)
         : 'Memuat data...',
       icon: ReceiptText,
       to: '/admin/invoice/laporan',
@@ -267,10 +285,10 @@ const cards = computed(() => {
       valueClass: 'text-ink',
     },
     {
-      label: 'Pengeluaran (Bulan Ini)',
-      value: s ? formatRupiah(s.monthlyExpense) : '—',
-      sub: s
-        ? `Armada ${formatRupiah(s.monthlyVehicleExpense ?? s.monthlyExpense)} · Gaji Supir ${formatRupiah(s.monthlyDriverSalary ?? 0)}`
+      label: `Pengeluaran (${tag})`,
+      value: p ? formatRupiah(p.totalExpense) : '—',
+      sub: p
+        ? `Armada ${formatRupiah(p.vehicleExpenseTotal)} · Gaji Supir ${formatRupiah(p.driverSalaryTotal)}`
         : 'Memuat data...',
       icon: Wallet,
       to: '/admin/pengeluaran',
@@ -278,9 +296,11 @@ const cards = computed(() => {
       valueClass: 'text-ink',
     },
     {
-      label: 'Laba Bersih (Bulan Ini)',
-      value: s ? formatRupiah(profit) : '—',
-      sub: s ? `Margin ${profitMargin.value}% · Tahun ini ${formatRupiah(yearlyProfitDisplay.value)}` : 'Memuat data...',
+      label: `Laba Bersih (${tag})`,
+      value: p ? formatRupiah(profit) : '—',
+      sub: p
+        ? `Margin ${profitMargin.value}% · Tahun ini ${formatRupiah(yearlyProfitDisplay.value)}`
+        : 'Memuat data...',
       icon: profit >= 0 ? TrendingUp : TrendingDown,
       to: '/admin/invoice/laporan',
       iconClass: profit >= 0 ? 'bg-[#e8f3e6] text-[#3f6b3a]' : 'bg-[#fdecec] text-[#b42318]',
@@ -434,7 +454,7 @@ const quickLinks = [
             Tahun {{ y }}
           </option>
         </select>
-        <button type="button" class="admin-btn admin-btn--soft" :disabled="pending" @click="refresh()">
+        <button type="button" class="admin-btn admin-btn--soft" :disabled="pending || periodReportPending" @click="refreshAll">
           <RefreshCw class="h-4 w-4" :class="pending ? 'animate-spin' : ''" :stroke-width="2.2" />
           <span>Muat ulang</span>
         </button>
@@ -582,7 +602,12 @@ const quickLinks = [
             <p class="mt-1.5 font-display text-[17px] font-extrabold text-ink">
               {{ periodReportPending && !periodSummary ? '…' : formatRupiah(periodSummary?.driverSalaryTotal ?? 0) }}
             </p>
-            <p class="mt-0.5 text-[11px] text-ink-soft">{{ periodSummary?.loadCount ?? 0 }} muatan</p>
+            <p class="mt-0.5 text-[11px] text-ink-soft">
+              <template v-if="(periodSummary?.driverLoanTotal ?? 0) > 0">
+                Potong pinjaman {{ formatRupiah(periodSummary?.driverLoanTotal ?? 0) }}
+              </template>
+              <template v-else>{{ periodSummary?.loadCount ?? 0 }} muatan</template>
+            </p>
           </div>
 
           <div class="rounded-2xl border border-[#f5d89e] bg-[#fff9ec] p-3.5">
