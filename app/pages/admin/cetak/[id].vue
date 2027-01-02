@@ -54,6 +54,7 @@ const statusPillClass = computed(() => {
 })
 
 const outstanding = computed(() => Math.max((doc.value?.total ?? 0) - (doc.value?.paidAmount ?? 0), 0))
+const hideStatus = ref(route.query.hideStatus === '1' || route.query.tanpaStatus === '1')
 
 const printPage = () => {
   if (import.meta.client) window.print()
@@ -74,6 +75,10 @@ onMounted(() => {
         <span>Kembali</span>
       </NuxtLink>
       <div class="cetak-toolbar-actions">
+        <label v-if="doc && isInvoice" class="cetak-toggle">
+          <input v-model="hideStatus" type="checkbox" />
+          <span>Tanpa Status</span>
+        </label>
         <NuxtLink v-if="doc" :to="editTo" class="cetak-btn-ghost">Edit Dokumen</NuxtLink>
         <button v-if="doc" type="button" class="cetak-btn" @click="printPage">
           <Printer class="h-4 w-4" :stroke-width="2.2" />
@@ -120,7 +125,7 @@ onMounted(() => {
               <h2 class="inv-title">INVOICE</h2>
             </div>
             <div class="inv-hero-side">
-              <span class="status-pill" :class="statusPillClass">{{ DOCUMENT_STATUS_LABELS[doc.status] }}</span>
+              <span v-if="!hideStatus" class="status-pill" :class="statusPillClass">{{ DOCUMENT_STATUS_LABELS[doc.status] }}</span>
               <p class="inv-number">{{ doc.number }}</p>
               <p class="inv-date">{{ formatDateShort(doc.docDate) }}</p>
             </div>
@@ -150,7 +155,7 @@ onMounted(() => {
                   <dt>Ref. Penawaran</dt>
                   <dd>{{ doc.sourceQuotationNumber }}</dd>
                 </div>
-                <div class="info-row">
+                <div v-if="!hideStatus" class="info-row">
                   <dt>Status</dt>
                   <dd>{{ DOCUMENT_STATUS_LABELS[doc.status] }}</dd>
                 </div>
@@ -401,6 +406,27 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+.cetak-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 31, 22, 0.12);
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+.cetak-toggle input {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--brand);
+  cursor: pointer;
 }
 .cetak-btn {
   display: inline-flex;
