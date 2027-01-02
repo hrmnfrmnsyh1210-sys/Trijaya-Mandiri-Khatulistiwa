@@ -1,5 +1,5 @@
 import { asc } from 'drizzle-orm'
-import { BULAN_INDONESIA } from '#shared/documents'
+import { BULAN_INDONESIA, formatDateId, todayIso } from '#shared/documents'
 import {
   currentMonthIso,
   EXPENSE_CATEGORIES,
@@ -17,7 +17,11 @@ export default defineEventHandler(async (event) => {
   const defaultYear = String(now.getFullYear())
   const defaultMonth = currentMonthIso(now)
 
-  const mode: 'month' | 'year' = query.mode === 'year' ? 'year' : 'month'
+  const modeParam = typeof query.mode === 'string' ? query.mode.trim() : 'month'
+  const mode: 'month' | '30_days' | 'year' | 'all' =
+    modeParam === 'year' || modeParam === '30_days' || modeParam === 'all'
+      ? modeParam
+      : 'month'
   const rawMonth = typeof query.month === 'string' && /^\d{4}-\d{2}$/.test(query.month.trim())
     ? query.month.trim()
     : defaultMonth
@@ -50,15 +54,31 @@ export default defineEventHandler(async (event) => {
   }
   const availableYears = Array.from(yearSet).sort((a, b) => Number(b) - Number(a))
 
-  const periodPrefix = mode === 'year' ? `${rawYear}-` : `${rawMonth}-`
   let periodLabel = `Tahun ${rawYear}`
+  let start30 = ''
+  let end30 = ''
   if (mode === 'month') {
     const [y, m] = rawMonth.split('-').map(Number)
     periodLabel = `${BULAN_INDONESIA[(m || 1) - 1] || ''} ${y || defaultYear}`.trim()
+  } else if (mode === '30_days') {
+    const endDate = new Date(now)
+    const startDate = new Date(now)
+    startDate.setDate(startDate.getDate() - 29)
+    start30 = todayIso(startDate)
+    end30 = todayIso(endDate)
+    periodLabel = `30 Hari Terakhir (${formatDateId(start30)} – ${formatDateId(end30)})`
+  } else if (mode === 'all') {
+    periodLabel = 'Semua Pengeluaran'
   }
 
+  const periodPrefix = mode === 'year' ? `${rawYear}-` : `${rawMonth}-`
   const inPeriod = expenseRows
-    .filter((row) => String(row.expenseDate || '').startsWith(periodPrefix))
+    .filter((row) => {
+      const dateStr = String(row.expenseDate || '')
+      if (mode === 'all') return true
+      if (mode === '30_days') return dateStr >= start30 && dateStr <= end30
+      return dateStr.startsWith(periodPrefix)
+    })
     .map((row) => mapExpenseRow(row, row.vehicleId ? vehicleMap.get(row.vehicleId) : null))
 
   const filtered = inPeriod.filter((item) => {

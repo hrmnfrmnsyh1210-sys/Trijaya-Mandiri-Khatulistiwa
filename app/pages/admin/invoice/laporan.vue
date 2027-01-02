@@ -43,7 +43,7 @@ interface ReportItem {
 
 interface ReportResponse {
   period: {
-    mode: 'month' | 'year'
+    mode: 'month' | '30_days' | 'year'
     month: string
     year: string
     label: string
@@ -74,7 +74,12 @@ const route = useRoute()
 const toast = useAdminToast()
 
 const now = new Date()
-const mode = ref<'month' | 'year'>(route.query.mode === 'year' ? 'year' : 'month')
+const initialMode = typeof route.query.mode === 'string' ? route.query.mode : 'month'
+const mode = ref<'month' | '30_days' | 'year'>(
+  initialMode === 'year' || initialMode === '30_days'
+    ? initialMode
+    : 'month',
+)
 const month = ref(
   typeof route.query.month === 'string' && /^\d{4}-\d{2}$/.test(route.query.month)
     ? route.query.month
@@ -185,7 +190,11 @@ const exportCsv = () => {
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
-  const suffix = mode.value === 'year' ? year.value : month.value
+  const suffix = mode.value === 'year'
+    ? year.value
+    : mode.value === '30_days'
+      ? '30-hari'
+      : month.value
   link.href = url
   link.download = `laporan-invoice-${suffix}.csv`
   document.body.appendChild(link)
@@ -200,7 +209,7 @@ const exportCsv = () => {
     <AdminPageHeader
       eyebrow="Dokumen & Laporan"
       title="Laporan Invoice"
-      description="Rekap tagihan invoice per bulan atau per tahun, siap dicetak dan disimpan sebagai PDF dengan kop surat resmi."
+      description="Rekap tagihan invoice per bulan, 30 hari terakhir, atau per tahun — siap dicetak dan disimpan sebagai PDF dengan kop surat resmi."
     >
       <template #actions>
         <NuxtLink to="/admin/invoice" class="admin-btn admin-btn--soft">
@@ -226,7 +235,7 @@ const exportCsv = () => {
           <div class="inline-flex h-10 w-full items-center rounded-full border border-black/[0.08] bg-cream p-1 sm:w-auto">
             <button
               type="button"
-              class="flex-1 rounded-full px-4 py-1.5 text-[12px] font-extrabold transition sm:flex-none"
+              class="flex-1 rounded-full px-3.5 py-1.5 text-[12px] font-extrabold transition sm:flex-none whitespace-nowrap"
               :class="mode === 'month' ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'"
               @click="mode = 'month'"
             >
@@ -234,7 +243,15 @@ const exportCsv = () => {
             </button>
             <button
               type="button"
-              class="flex-1 rounded-full px-4 py-1.5 text-[12px] font-extrabold transition sm:flex-none"
+              class="flex-1 rounded-full px-3.5 py-1.5 text-[12px] font-extrabold transition sm:flex-none whitespace-nowrap"
+              :class="mode === '30_days' ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'"
+              @click="mode = '30_days'"
+            >
+              30 Hari
+            </button>
+            <button
+              type="button"
+              class="flex-1 rounded-full px-3.5 py-1.5 text-[12px] font-extrabold transition sm:flex-none whitespace-nowrap"
               :class="mode === 'year' ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'"
               @click="mode = 'year'"
             >
@@ -247,13 +264,19 @@ const exportCsv = () => {
           <label for="rep-month" class="admin-label">Pilih Bulan</label>
           <input id="rep-month" v-model="month" type="month" class="admin-input !h-10 text-[13px]" />
         </div>
-        <div v-else>
+        <div v-else-if="mode === 'year'">
           <label for="rep-year" class="admin-label">Pilih Tahun</label>
           <select id="rep-year" v-model="year" class="admin-input !h-10 text-[13px]">
             <option v-for="y in (report?.availableYears ?? [year])" :key="y" :value="y">
               Tahun {{ y }}
             </option>
           </select>
+        </div>
+        <div v-else>
+          <span class="admin-label">Rentang Waktu</span>
+          <div class="admin-input flex !h-10 items-center text-[12.5px] font-bold text-ink-soft">
+            30 Hari Terakhir
+          </div>
         </div>
 
         <div>

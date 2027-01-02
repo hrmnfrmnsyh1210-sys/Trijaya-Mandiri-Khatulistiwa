@@ -2,7 +2,9 @@ import { asc, eq } from 'drizzle-orm'
 import {
   BULAN_INDONESIA,
   DOCUMENT_STATUS_LABELS,
+  formatDateId,
   INVOICE_STATUSES,
+  todayIso,
   type InvoiceStatus,
 } from '#shared/documents'
 import { documents, siteSettings } from '../../../db/schema'
@@ -28,7 +30,11 @@ export default defineEventHandler(async (event) => {
   const defaultYear = String(now.getFullYear())
   const defaultMonth = `${defaultYear}-${String(now.getMonth() + 1).padStart(2, '0')}`
 
-  const mode: 'month' | 'year' = query.mode === 'year' ? 'year' : 'month'
+  const modeParam = typeof query.mode === 'string' ? query.mode.trim() : 'month'
+  const mode: 'month' | '30_days' | 'year' =
+    modeParam === 'year' || modeParam === '30_days'
+      ? modeParam
+      : 'month'
   const rawMonth = typeof query.month === 'string' && /^\d{4}-\d{2}$/.test(query.month.trim())
     ? query.month.trim()
     : defaultMonth
@@ -57,14 +63,27 @@ export default defineEventHandler(async (event) => {
 
   const periodPrefix = mode === 'year' ? `${rawYear}-` : `${rawMonth}-`
   let periodLabel = `Tahun ${rawYear}`
+  let start30 = ''
+  let end30 = ''
   if (mode === 'month') {
     const [y, m] = rawMonth.split('-').map(Number)
     periodLabel = `${BULAN_INDONESIA[(m || 1) - 1] || ''} ${y || defaultYear}`.trim()
+  } else if (mode === '30_days') {
+    const endDate = new Date(now)
+    const startDate = new Date(now)
+    startDate.setDate(startDate.getDate() - 29)
+    start30 = todayIso(startDate)
+    end30 = todayIso(endDate)
+    periodLabel = `30 Hari Terakhir (${formatDateId(start30)} – ${formatDateId(end30)})`
   }
 
   // Filter berdasarkan periode terlebih dahulu (untuk breakdown status & rekap bulanan)
   const inPeriod = rows
-    .filter((row) => String(row.docDate || '').startsWith(periodPrefix))
+    .filter((row) => {
+      const dateStr = String(row.docDate || '')
+      if (mode === '30_days') return dateStr >= start30 && dateStr <= end30
+      return dateStr.startsWith(periodPrefix)
+    })
     .map((row) => {
       const total = round2(Number(row.total) || 0)
       const rawPaid = round2(Number(row.paidAmount) || 0)

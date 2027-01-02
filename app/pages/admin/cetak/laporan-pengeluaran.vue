@@ -12,7 +12,7 @@ definePageMeta({ layout: false, middleware: 'auth' })
 
 interface ExpenseReportResponse {
   period: {
-    mode: 'month' | 'year'
+    mode: 'month' | '30_days' | 'year' | 'all'
     month: string
     year: string
     label: string
@@ -35,8 +35,9 @@ interface ExpenseReportResponse {
 const route = useRoute()
 
 const queryParams = computed(() => {
+  const modeVal = typeof route.query.mode === 'string' ? route.query.mode : 'month'
   const params: Record<string, string> = {
-    mode: route.query.mode === 'year' ? 'year' : 'month',
+    mode: modeVal === 'year' || modeVal === '30_days' || modeVal === 'all' ? modeVal : 'month',
   }
   if (typeof route.query.month === 'string') params.month = route.query.month
   if (typeof route.query.year === 'string') params.year = route.query.year

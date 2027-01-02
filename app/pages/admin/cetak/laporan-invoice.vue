@@ -31,7 +31,7 @@ interface ReportItem {
 
 interface ReportResponse {
   period: {
-    mode: 'month' | 'year'
+    mode: 'month' | '30_days' | 'year'
     month: string
     year: string
     label: string
@@ -60,8 +60,9 @@ interface ReportResponse {
 const route = useRoute()
 
 const queryParams = computed(() => {
+  const modeVal = typeof route.query.mode === 'string' ? route.query.mode : 'month'
   const params: Record<string, string> = {
-    mode: route.query.mode === 'year' ? 'year' : 'month',
+    mode: modeVal === 'year' || modeVal === '30_days' ? modeVal : 'month',
   }
   if (typeof route.query.month === 'string') params.month = route.query.month
   if (typeof route.query.year === 'string') params.year = route.query.year
