@@ -4,6 +4,7 @@ import {
   Building2,
   ChevronDown,
   ChevronUp,
+  Container,
   FileText,
   ListPlus,
   MessageCircle,
@@ -11,6 +12,7 @@ import {
   Printer,
   ReceiptText,
   Save,
+  Search,
   Trash2,
   UserRound,
 } from 'lucide-vue-next'
@@ -25,6 +27,7 @@ import {
   DEFAULT_QUOTE_SUBJECT,
   DOCUMENT_STATUS_LABELS,
   DOCUMENT_STATUSES,
+  formatDateId,
   formatNumberId,
   formatRupiah,
   terbilangRupiah,
@@ -35,6 +38,13 @@ import {
   type DocumentStatus,
   type DocumentType,
 } from '#shared/documents'
+import { currentMonthIso } from '#shared/expenses'
+import {
+  CONTAINER_SIZE_BADGE_CLASSES,
+  formatDayNameId,
+  type DriverLoadListResponse,
+  type DriverLoadRecord,
+} from '#shared/loads'
 
 const props = defineProps<{
   type: DocumentType
@@ -188,6 +198,137 @@ const moveItem = (index: number, direction: -1 | 1) => {
   const [moved] = form.items.splice(index, 1)
   if (moved) form.items.splice(target, 0, moved)
 }
+
+/* --------------------- Sinkronisasi dari Muatan -------------------- */
+
+const loadPickerOpen = ref(false)
+const loadPickerLoading = ref(false)
+const loadPickerMonth = ref(currentMonthIso())
+const loadPickerSearch = ref('')
+const loadPickerRows = ref<DriverLoadRecord[]>([])
+const loadPickerSelectedIds = ref<number[]>([])
+
+const isBlankItem = (item: DocumentItem) =>
+  !item.containerNo.trim()
+  && !item.description.trim()
+  && !item.detail.trim()
+  && !(Number(item.unitPrice) > 0)
+
+const loadToDocumentItem = (load: DriverLoadRecord): DocumentItem => {
+  const detailParts = [
+    `Kontainer ${load.containerSize}`,
+    load.driverName ? `Supir: ${load.driverName}` : '',
+    load.notes?.trim() || '',
+  ].filter(Boolean)
+
+  return {
+    date: load.loadDate,
+    containerNo: load.containerNo || '',
+    description: load.destination,
+    detail: detailParts.join(' · '),
+    qty: 1,
+    unit: load.containerSize,
+    unitPrice: 0,
+  }
+}
+
+const applyLoadsToInvoice = (loads: DriverLoadRecord[]) => {
+  if (!loads.length) return
+  const mapped = loads.map(loadToDocumentItem)
+  if (form.items.length === 1 && form.items[0] && isBlankItem(form.items[0])) {
+    form.items = mapped
+  } else {
+    form.items.push(...mapped)
+  }
+
+  // Isi otomatis pelanggan jika belum terisi dan muatan memiliki nama pemilik.
+  if (!form.customerName.trim()) {
+    const owner = loads.find((l) => l.ownerName?.trim())?.ownerName?.trim() || ''
+    if (owner) {
+      const matched = customers.value.find(
+        (c) => c.name.trim().toLowerCase() === owner.toLowerCase(),
+      )
+      if (matched) applyCustomer(matched)
+      else form.customerName = owner
+    }
+  }
+}
+
+const fetchLoadsForPicker = async () => {
+  loadPickerLoading.value = true
+  try {
+    const query: Record<string, string> = {}
+    if (loadPickerMonth.value) query.month = loadPickerMonth.value
+    if (loadPickerSearch.value.trim()) query.search = loadPickerSearch.value.trim()
+    const res = await $fetch<DriverLoadListResponse>('/api/admin/loads', {
+      query,
+      headers: requestHeaders,
+    })
+    loadPickerRows.value = res.items ?? []
+  } catch {
+    toast.error('Gagal memuat daftar muatan.')
+  } finally {
+    loadPickerLoading.value = false
+  }
+}
+
+const openLoadPicker = async () => {
+  loadPickerSelectedIds.value = []
+  loadPickerOpen.value = true
+  await fetchLoadsForPicker()
+}
+
+const togglePickerLoad = (id: number) => {
+  const idx = loadPickerSelectedIds.value.indexOf(id)
+  if (idx >= 0) loadPickerSelectedIds.value.splice(idx, 1)
+  else loadPickerSelectedIds.value.push(id)
+}
+
+const allPickerSelected = computed(
+  () =>
+    loadPickerRows.value.length > 0
+    && loadPickerRows.value.every((row) => loadPickerSelectedIds.value.includes(row.id)),
+)
+
+const toggleSelectAllPicker = () => {
+  if (allPickerSelected.value) {
+    loadPickerSelectedIds.value = []
+  } else {
+    loadPickerSelectedIds.value = loadPickerRows.value.map((row) => row.id)
+  }
+}
+
+const confirmInsertLoads = () => {
+  const selected = loadPickerRows.value.filter((row) => loadPickerSelectedIds.value.includes(row.id))
+  if (!selected.length) return
+  applyLoadsToInvoice(selected)
+  toast.success(`${selected.length} muatan ditambahkan ke invoice. Silakan isi harga tagihan.`)
+  loadPickerOpen.value = false
+}
+
+// Auto-import jika dibuka dari halaman Muatan via ?loadIds=1,2,3
+onMounted(async () => {
+  if (!isInvoice.value || isEdit.value) return
+  const rawIds = typeof route.query.loadIds === 'string' ? route.query.loadIds : ''
+  const ids = rawIds
+    .split(',')
+    .map((v) => Number(v.trim()))
+    .filter((n) => Number.isInteger(n) && n > 0)
+  if (!ids.length) return
+  try {
+    const res = await $fetch<DriverLoadListResponse>('/api/admin/loads', {
+      headers: requestHeaders,
+    })
+    const idSet = new Set(ids)
+    const matched = (res.items ?? []).filter((item) => idSet.has(item.id))
+    if (matched.length) {
+      applyLoadsToInvoice(matched)
+      toast.success(`${matched.length} muatan berhasil disinkronkan ke invoice. Silakan isi harga tagihan.`)
+    }
+  } catch {
+    toast.error('Gagal menarik data muatan yang dipilih.')
+  }
+})
 
 /* ----------------------------- Total ----------------------------- */
 
@@ -621,10 +762,22 @@ const save = async () => {
                 </p>
               </div>
             </div>
-            <button type="button" class="admin-btn admin-btn--soft admin-btn--sm shrink-0" :disabled="saving" @click="addItem">
-              <Plus class="h-3.5 w-3.5" :stroke-width="2.4" />
-              <span>Tambah Item</span>
-            </button>
+            <div class="flex shrink-0 flex-wrap items-center gap-2">
+              <button
+                v-if="isInvoice"
+                type="button"
+                class="admin-btn admin-btn--soft admin-btn--sm"
+                :disabled="saving"
+                @click="openLoadPicker"
+              >
+                <Container class="h-3.5 w-3.5 text-brand" :stroke-width="2.2" />
+                <span>Tarik dari Muatan</span>
+              </button>
+              <button type="button" class="admin-btn admin-btn--soft admin-btn--sm" :disabled="saving" @click="addItem">
+                <Plus class="h-3.5 w-3.5" :stroke-width="2.4" />
+                <span>Tambah Item</span>
+              </button>
+            </div>
           </div>
 
           <div class="mt-5 space-y-3">
@@ -919,5 +1072,112 @@ const save = async () => {
         </p>
       </section>
     </form>
+
+    <!-- Modal Tarik dari Muatan -->
+    <AdminModal
+      v-if="isInvoice"
+      :open="loadPickerOpen"
+      title="Tarik Data dari Muatan"
+      description="Pilih satu atau beberapa muatan untuk otomatis dimasukkan ke item invoice (harga tagihan diisi manual)."
+      size="lg"
+      @close="loadPickerOpen = false"
+    >
+      <div class="mb-4 grid gap-3 sm:grid-cols-[170px_1fr_auto]">
+        <input
+          v-model="loadPickerMonth"
+          type="month"
+          class="admin-input !h-10 text-[13px]"
+          title="Filter bulan muatan"
+          @change="fetchLoadsForPicker"
+        />
+        <div class="relative">
+          <Search class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-mute" :stroke-width="2.2" />
+          <input
+            v-model="loadPickerSearch"
+            type="search"
+            class="admin-input !h-10 !pl-10 text-[13px]"
+            placeholder="Cari tujuan, pemilik, supir, no. kontainer..."
+            @keyup.enter="fetchLoadsForPicker"
+          />
+        </div>
+        <button type="button" class="admin-btn admin-btn--soft !h-10" @click="fetchLoadsForPicker">
+          Cari
+        </button>
+      </div>
+
+      <div v-if="loadPickerLoading" class="py-10 text-center text-sm text-ink-soft">
+        Memuat daftar muatan...
+      </div>
+
+      <div v-else-if="!loadPickerRows.length" class="rounded-2xl border border-dashed border-black/15 py-10 text-center">
+        <p class="text-sm font-bold text-ink">Tidak ada muatan ditemukan.</p>
+        <p class="mt-1 text-xs text-ink-soft">Ubah filter bulan atau kosongkan untuk melihat semua bulan.</p>
+      </div>
+
+      <div v-else class="overflow-hidden rounded-2xl border border-black/[0.08]">
+        <div class="flex items-center justify-between border-b border-black/[0.06] bg-[#f8faf8] px-4 py-2.5 text-[12px]">
+          <label class="inline-flex cursor-pointer items-center gap-2 font-bold text-ink">
+            <input
+              type="checkbox"
+              class="h-4 w-4 rounded accent-brand"
+              :checked="allPickerSelected"
+              @change="toggleSelectAllPicker"
+            />
+            <span>Pilih semua ({{ loadPickerRows.length }})</span>
+          </label>
+          <span class="font-bold text-brand-dark">{{ loadPickerSelectedIds.length }} dipilih</span>
+        </div>
+
+        <div class="max-h-[340px] divide-y divide-black/[0.05] overflow-y-auto">
+          <label
+            v-for="row in loadPickerRows"
+            :key="row.id"
+            class="flex cursor-pointer items-start gap-3 px-4 py-3 transition hover:bg-[#fafcfa]"
+            :class="loadPickerSelectedIds.includes(row.id) ? 'bg-brand-soft/30' : ''"
+          >
+            <input
+              type="checkbox"
+              class="mt-0.5 h-4 w-4 shrink-0 rounded accent-brand"
+              :checked="loadPickerSelectedIds.includes(row.id)"
+              @change="togglePickerLoad(row.id)"
+            />
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span
+                  class="inline-flex rounded-full px-2 py-0.5 text-[11px] font-extrabold"
+                  :class="CONTAINER_SIZE_BADGE_CLASSES[row.containerSize]"
+                >
+                  {{ row.containerSize }}
+                </span>
+                <span class="text-[13px] font-extrabold text-ink">{{ row.destination }}</span>
+                <span v-if="row.containerNo" class="text-[11.5px] font-semibold text-ink-soft">
+                  #{{ row.containerNo }}
+                </span>
+              </div>
+              <p class="mt-1 text-[11.5px] text-ink-soft">
+                {{ formatDateId(row.loadDate) }} ({{ formatDayNameId(row.loadDate) }})
+                · Supir: <strong class="text-ink">{{ row.driverName }}</strong>
+                <span v-if="row.ownerName"> · Pemilik: <strong class="text-ink">{{ row.ownerName }}</strong></span>
+              </p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <template #footer>
+        <button type="button" class="admin-btn admin-btn--soft" @click="loadPickerOpen = false">
+          Batal
+        </button>
+        <button
+          type="button"
+          class="admin-btn admin-btn--brand"
+          :disabled="!loadPickerSelectedIds.length"
+          @click="confirmInsertLoads"
+        >
+          <Plus class="h-4 w-4" :stroke-width="2.3" />
+          <span>Masukkan {{ loadPickerSelectedIds.length }} Muatan</span>
+        </button>
+      </template>
+    </AdminModal>
   </div>
 </template>

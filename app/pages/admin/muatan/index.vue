@@ -10,6 +10,7 @@ import {
   Pencil,
   Plus,
   Printer,
+  ReceiptText,
   RefreshCw,
   RotateCcw,
   Search,
@@ -478,6 +479,7 @@ const confirmDelete = async () => {
   try {
     await $fetch(`/api/admin/loads/${deleteTarget.value.id}`, { method: 'DELETE' })
     toast.success('Catatan muatan dihapus.')
+    selectedLoadIds.value = selectedLoadIds.value.filter((id) => id !== deleteTarget.value!.id)
     deleteTarget.value = null
     await refresh()
   } catch (err: any) {
@@ -485,6 +487,36 @@ const confirmDelete = async () => {
   } finally {
     deleting.value = false
   }
+}
+
+/* Pilih Muatan untuk Buat Invoice Cepat */
+const selectedLoadIds = ref<number[]>([])
+
+const toggleSelectLoad = (id: number) => {
+  const idx = selectedLoadIds.value.indexOf(id)
+  if (idx >= 0) selectedLoadIds.value.splice(idx, 1)
+  else selectedLoadIds.value.push(id)
+}
+
+const allPageSelected = computed(
+  () =>
+    paginatedItems.value.length > 0
+    && paginatedItems.value.every((row) => selectedLoadIds.value.includes(row.id)),
+)
+
+const toggleSelectAllPage = () => {
+  if (allPageSelected.value) {
+    const pageSet = new Set(paginatedItems.value.map((row) => row.id))
+    selectedLoadIds.value = selectedLoadIds.value.filter((id) => !pageSet.has(id))
+  } else {
+    const merged = new Set([...selectedLoadIds.value, ...paginatedItems.value.map((row) => row.id)])
+    selectedLoadIds.value = Array.from(merged)
+  }
+}
+
+const createInvoiceFromSelected = async () => {
+  if (!selectedLoadIds.value.length) return
+  await navigateTo(`/admin/invoice/baru?loadIds=${selectedLoadIds.value.join(',')}`)
 }
 
 /* URL Laporan PDF sesuai filter aktif */
@@ -739,9 +771,43 @@ const pdfReportUrl = computed(() => {
       </div>
 
       <div v-else class="overflow-x-auto">
-        <table class="w-full min-w-[1000px] text-left text-[13px]">
+        <div
+          v-if="selectedLoadIds.length"
+          class="flex flex-wrap items-center justify-between gap-3 border-b border-brand/20 bg-brand-soft/60 px-5 py-3"
+        >
+          <p class="text-[13px] font-extrabold text-brand-dark">
+            {{ selectedLoadIds.length }} muatan dipilih untuk dijadikan invoice
+          </p>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="rounded-full border border-black/10 bg-white px-3.5 py-1.5 text-[12px] font-bold text-ink-soft hover:text-ink"
+              @click="selectedLoadIds = []"
+            >
+              Batal Pilih
+            </button>
+            <button
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-1.5 text-[12px] font-bold text-white shadow-sm transition hover:bg-brand-dark"
+              @click="createInvoiceFromSelected"
+            >
+              <ReceiptText class="h-3.5 w-3.5" :stroke-width="2.2" />
+              <span>Buat Invoice dari Muatan</span>
+            </button>
+          </div>
+        </div>
+        <table class="w-full min-w-[1040px] text-left text-[13px]">
           <thead class="border-b border-black/[0.06] bg-[#f8faf8] text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">
             <tr>
+              <th class="w-11 px-4 py-3.5 text-center">
+                <input
+                  type="checkbox"
+                  class="h-4 w-4 rounded accent-brand"
+                  :checked="allPageSelected"
+                  title="Pilih semua di halaman ini"
+                  @change="toggleSelectAllPage"
+                />
+              </th>
               <th class="px-5 py-3.5">Tanggal / Hari</th>
               <th class="px-4 py-3.5">Supir</th>
               <th class="px-4 py-3.5">Feet</th>
@@ -753,7 +819,20 @@ const pdfReportUrl = computed(() => {
             </tr>
           </thead>
           <tbody class="divide-y divide-black/[0.05]">
-            <tr v-for="item in paginatedItems" :key="item.id" class="transition hover:bg-[#fafcfa]">
+            <tr
+              v-for="item in paginatedItems"
+              :key="item.id"
+              class="transition hover:bg-[#fafcfa]"
+              :class="selectedLoadIds.includes(item.id) ? 'bg-brand-soft/25' : ''"
+            >
+              <td class="px-4 py-3.5 text-center">
+                <input
+                  type="checkbox"
+                  class="h-4 w-4 rounded accent-brand"
+                  :checked="selectedLoadIds.includes(item.id)"
+                  @change="toggleSelectLoad(item.id)"
+                />
+              </td>
               <td class="px-5 py-3.5 whitespace-nowrap">
                 <p class="font-bold text-ink">{{ formatDateId(item.loadDate) }}</p>
                 <p class="text-[11.5px] text-ink-soft">{{ formatDayNameId(item.loadDate) }}</p>
