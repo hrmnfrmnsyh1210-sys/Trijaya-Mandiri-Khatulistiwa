@@ -116,18 +116,49 @@ const printUrl = computed(() => {
 })
 
 const markingPaid = ref(false)
-const confirmMarkPaidOpen = ref(false)
+const markingDriver = ref<string | null>(null)
+
+const unpaidIdsForDriver = (driverName: string) =>
+  items.value
+    .filter(
+      (item) =>
+        item.driverName.trim().toLowerCase() === driverName.trim().toLowerCase()
+        && item.paymentStatus !== 'dibayar',
+    )
+    .map((item) => item.id)
+
+const markDriverPaid = async (driverName: string) => {
+  const ids = unpaidIdsForDriver(driverName)
+  if (!ids.length || markingDriver.value) return
+  markingDriver.value = driverName
+  try {
+    await $fetch('/api/admin/loads/mark-paid', {
+      method: 'POST',
+      body: { ids, paymentStatus: 'dibayar' },
+    })
+    toast.success(`Gaji ${driverName} (${ids.length} muatan) ditandai Sudah Dibayar.`)
+    await refresh()
+  } catch (err: any) {
+    toast.error(err?.data?.message || 'Gagal memperbarui status pembayaran.')
+  } finally {
+    markingDriver.value = null
+  }
+}
 
 const markAllPaid = async () => {
-  if (!summary.value.unpaidIds.length) return
+  if (!summary.value.unpaidIds.length || markingPaid.value) return
   markingPaid.value = true
   try {
+    const count = summary.value.unpaidIds.length
     await $fetch('/api/admin/loads/mark-paid', {
       method: 'POST',
       body: { ids: summary.value.unpaidIds, paymentStatus: 'dibayar' },
     })
-    toast.success(`${summary.value.unpaidIds.length} muatan berhasil ditandai Sudah Dibayar.`)
-    confirmMarkPaidOpen.value = false
+    toast.success(
+      selectedDriver.value
+        ? `Gaji ${selectedDriver.value} (${count} muatan) berhasil ditandai Sudah Dibayar.`
+        : `${count} muatan berhasil ditandai Sudah Dibayar.`,
+    )
     await refresh()
   } catch (err: any) {
     toast.error(err?.data?.message || 'Gagal memperbarui status pembayaran.')
@@ -350,12 +381,20 @@ const confirmDeleteLoan = async () => {
         <button
           v-if="summary.unpaidIds.length"
           type="button"
-          class="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand-soft/60 px-4 py-2.5 text-[12.5px] font-bold text-brand-dark transition hover:bg-brand-soft"
-          @click="confirmMarkPaidOpen = true"
+          class="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand-soft/70 px-4 py-2.5 text-[12.5px] font-bold text-brand-dark transition hover:bg-brand-soft disabled:opacity-60"
+          :disabled="markingPaid"
+          @click="markAllPaid"
         >
           <CheckCircle2 class="h-4 w-4" />
-          <span>Tandai Dibayar ({{ summary.unpaidIds.length }})</span>
+          <span>{{ markingPaid ? 'Menyimpan...' : `Tandai Sudah Dibayar (${summary.unpaidIds.length})` }}</span>
         </button>
+        <span
+          v-else-if="items.length"
+          class="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-4 py-2.5 text-[12.5px] font-extrabold text-brand-dark"
+        >
+          <CheckCircle2 class="h-4 w-4 text-brand" />
+          <span>Sudah Dibayar</span>
+        </span>
         <NuxtLink
           :to="printUrl"
           target="_blank"
@@ -498,6 +537,25 @@ const confirmDeleteLoan = async () => {
             <p class="mt-1 text-[12px] text-white/70">
               Red {{ formatRupiah(summary.totalFee) }} · Pinjaman {{ formatRupiah(summary.totalLoan) }}
             </p>
+            <div v-if="items.length" class="mt-3 flex sm:justify-end">
+              <button
+                v-if="summary.unpaidIds.length"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-1.5 text-[12px] font-bold text-white transition hover:bg-brand-dark disabled:opacity-60"
+                :disabled="markingPaid"
+                @click="markAllPaid"
+              >
+                <CheckCircle2 class="h-3.5 w-3.5" />
+                <span>{{ markingPaid ? 'Memproses...' : 'Bayar Sekarang (Tandai Lunas)' }}</span>
+              </button>
+              <span
+                v-else
+                class="inline-flex items-center gap-1.5 rounded-full bg-brand/20 px-3.5 py-1 text-[11.5px] font-extrabold text-brand"
+              >
+                <CheckCircle2 class="h-3.5 w-3.5" />
+                <span>Gaji Sudah Dibayar</span>
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -608,6 +666,7 @@ const confirmDeleteLoan = async () => {
               <th class="px-4 py-3.5 text-right">Red (Gaji)</th>
               <th class="px-4 py-3.5 text-right">Pinjaman</th>
               <th class="px-4 py-3.5 text-right">Hasil</th>
+              <th class="px-5 py-3.5 text-center">Status Bayar</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-black/[0.05]">
@@ -622,6 +681,25 @@ const confirmDeleteLoan = async () => {
               >
                 {{ formatRupiah(drv.netAmount) }}
               </td>
+              <td class="px-5 py-3.5 text-center whitespace-nowrap">
+                <button
+                  v-if="unpaidIdsForDriver(drv.driverName).length"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 rounded-full bg-brand px-3.5 py-1 text-[11.5px] font-bold text-white transition hover:bg-brand-dark disabled:opacity-60"
+                  :disabled="markingDriver === drv.driverName"
+                  @click="markDriverPaid(drv.driverName)"
+                >
+                  <CheckCircle2 class="h-3.5 w-3.5" />
+                  <span>{{ markingDriver === drv.driverName ? 'Menyimpan...' : 'Tandai Dibayar' }}</span>
+                </button>
+                <span
+                  v-else
+                  class="inline-flex items-center gap-1 rounded-full bg-brand-soft px-3 py-1 text-[11px] font-extrabold text-brand-dark"
+                >
+                  <CheckCircle2 class="h-3 w-3 text-brand" />
+                  <span>Lunas</span>
+                </span>
+              </td>
             </tr>
           </tbody>
           <tfoot class="border-t-2 border-black/[0.08] bg-[#f8faf8]">
@@ -635,6 +713,7 @@ const confirmDeleteLoan = async () => {
               >
                 {{ formatRupiah(summary.netAmount) }}
               </td>
+              <td />
             </tr>
           </tfoot>
         </table>
@@ -922,14 +1001,5 @@ const confirmDeleteLoan = async () => {
       </template>
     </AdminModal>
 
-    <AdminConfirm
-      :open="confirmMarkPaidOpen"
-      title="Tandai semua muatan sudah dibayar?"
-      :message="`Sebanyak ${summary.unpaidIds.length} muatan dengan total ${formatRupiah(summary.unpaidFee)} akan ditandai Sudah Dibayar.`"
-      confirm-label="Ya, Tandai Dibayar"
-      :busy="markingPaid"
-      @cancel="confirmMarkPaidOpen = false"
-      @confirm="markAllPaid"
-    />
   </div>
 </template>
