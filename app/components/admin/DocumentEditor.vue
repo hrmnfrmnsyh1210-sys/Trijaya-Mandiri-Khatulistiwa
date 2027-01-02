@@ -1017,7 +1017,8 @@ const save = async () => {
           </p>
         </div>
         <p class="mt-3 text-[11.5px] italic leading-relaxed text-ink-soft">
-          Terbilang: {{ terbilangRupiah(totals.total) }}
+          {{ isInvoice && form.status === 'sebagian' ? 'Terbilang (Sisa Tagihan):' : 'Terbilang:' }}
+          {{ terbilangRupiah(isInvoice && form.status === 'sebagian' ? remaining : totals.total) }}
         </p>
 
         <template v-if="isInvoice">

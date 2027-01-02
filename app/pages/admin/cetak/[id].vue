@@ -219,8 +219,8 @@ onMounted(() => {
           </div>
 
           <p class="terbilang">
-            <span class="terbilang-label">Terbilang</span>
-            <em>{{ terbilangRupiah(doc.total) }}</em>
+            <span class="terbilang-label">{{ doc.status === 'sebagian' ? 'Terbilang (Sisa Tagihan)' : 'Terbilang' }}</span>
+            <em>{{ terbilangRupiah(doc.status === 'sebagian' ? outstanding : doc.total) }}</em>
           </p>
 
           <div v-if="settings.bankName || settings.bankAccountNumber" class="transfer-box">
