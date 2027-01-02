@@ -216,7 +216,7 @@ onMounted(() => {
                     <td class="right"><strong>{{ formatRupiah(outstanding) }}</strong></td>
                   </tr>
                 </template>
-                <tr v-if="doc.status === 'lunas'" class="paid-row">
+                <tr v-if="!hideStatus && doc.status === 'lunas'" class="paid-row">
                   <td colspan="2">✓ Invoice ini sudah lunas dibayar</td>
                 </tr>
               </tbody>
