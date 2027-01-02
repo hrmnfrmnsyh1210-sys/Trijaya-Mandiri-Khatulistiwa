@@ -216,6 +216,7 @@ const editForm = reactive({
   containerSize: '20"' as ContainerSize,
   destination: '',
   containerNo: '',
+  ownerName: '',
   vehicleId: null as number | null,
   driverFee: '',
   paymentStatus: 'belum_dibayar' as LoadPaymentStatus,
@@ -235,6 +236,7 @@ const openEditModal = (item: DriverLoadRecord) => {
   editForm.containerSize = item.containerSize
   editForm.destination = item.destination
   editForm.containerNo = item.containerNo
+  editForm.ownerName = item.ownerName || ''
   editForm.vehicleId = item.vehicleId
   editForm.driverFee = String(item.driverFee || 0)
   editForm.paymentStatus = item.paymentStatus
@@ -256,6 +258,7 @@ const submitEdit = async () => {
         containerSize: editForm.containerSize,
         destination: editForm.destination.trim(),
         containerNo: editForm.containerNo.trim(),
+        ownerName: editForm.ownerName.trim(),
         vehicleId: editForm.vehicleId,
         driverFee: parseFeeNumber(editForm.driverFee),
         paymentStatus: editForm.paymentStatus,

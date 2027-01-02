@@ -3,11 +3,29 @@ import { driverLoadPhotos, driverLoads, vehicles } from '../../../db/schema'
 
 export default defineEventHandler(async (event) => {
   const id = parseIdParam(event)
-  const data = await parseRequestBody(event, driverLoadSchema)
+  const rawBody = await readBody(event).catch(() => null)
+  const hasOwnerName = Boolean(
+    rawBody && typeof rawBody === 'object' && Object.prototype.hasOwnProperty.call(rawBody, 'ownerName'),
+  )
+  const parsed = driverLoadSchema.safeParse(rawBody ?? {})
+  if (!parsed.success) {
+    const first = parsed.error.issues[0]
+    throw createError({
+      statusCode: 400,
+      message: first?.message || 'Data yang dikirim tidak valid',
+      data: {
+        issues: parsed.error.issues.map((issue) => ({
+          path: issue.path.join('.'),
+          message: issue.message,
+        })),
+      },
+    })
+  }
+  const data = parsed.data
   const db = useDb()
 
   const [existing] = await db
-    .select({ id: driverLoads.id })
+    .select({ id: driverLoads.id, ownerName: driverLoads.ownerName })
     .from(driverLoads)
     .where(eq(driverLoads.id, id))
     .limit(1)
@@ -36,7 +54,7 @@ export default defineEventHandler(async (event) => {
       containerSize: data.containerSize,
       destination: data.destination,
       containerNo: data.containerNo,
-      ownerName: data.ownerName,
+      ownerName: hasOwnerName ? data.ownerName : existing.ownerName,
       vehicleId: data.vehicleId,
       driverFee: formatMoneyForDb(data.driverFee),
       paymentStatus: data.paymentStatus,
