@@ -7,6 +7,7 @@ import {
 } from '#shared/expenses'
 import {
   documents,
+  driverLoads,
   inquiries,
   vehicleExpenses,
   vehicles,
@@ -40,6 +41,7 @@ export default defineEventHandler(async (event) => {
     vehicleRows,
     expenseRows,
     recentExpenses,
+    loadRows,
   ] = await Promise.all([
     db
       .select({ status: inquiries.status, total: count() })
@@ -92,6 +94,12 @@ export default defineEventHandler(async (event) => {
       .from(vehicleExpenses)
       .orderBy(desc(vehicleExpenses.expenseDate), desc(vehicleExpenses.id))
       .limit(5),
+    db
+      .select({
+        loadDate: driverLoads.loadDate,
+        driverFee: driverLoads.driverFee,
+      })
+      .from(driverLoads),
   ])
 
   const vehicleMap = new Map(vehicleRows.map((v) => [v.id, v]))
@@ -121,6 +129,10 @@ export default defineEventHandler(async (event) => {
     const y = String(row.expenseDate || '').slice(0, 4)
     if (/^\d{4}$/.test(y)) yearSet.add(y)
   }
+  for (const row of loadRows) {
+    const y = String(row.loadDate || '').slice(0, 4)
+    if (/^\d{4}$/.test(y)) yearSet.add(y)
+  }
   const availableYears = Array.from(yearSet).sort((a, b) => Number(b) - Number(a))
 
   // Pendapatan & pengeluaran bulan ini (berdasarkan tanggal hari ini)
@@ -137,17 +149,29 @@ export default defineEventHandler(async (event) => {
     monthlyInvoiceCount += 1
   }
 
-  let monthlyExpense = 0
+  let monthlyVehicleExpense = 0
   let monthlyExpenseCount = 0
   for (const row of expenseRows) {
     if (!String(row.expenseDate || '').startsWith(currentMonth)) continue
-    monthlyExpense += Number(row.amount) || 0
+    monthlyVehicleExpense += Number(row.amount) || 0
     monthlyExpenseCount += 1
+  }
+
+  let monthlyDriverSalary = 0
+  let monthlyDriverSalaryCount = 0
+  for (const row of loadRows) {
+    if (!String(row.loadDate || '').startsWith(currentMonth)) continue
+    const fee = Number(row.driverFee) || 0
+    if (fee <= 0) continue
+    monthlyDriverSalary += fee
+    monthlyDriverSalaryCount += 1
   }
 
   monthlyBilled = round2(monthlyBilled)
   monthlyPaid = round2(monthlyPaid)
-  monthlyExpense = round2(monthlyExpense)
+  monthlyVehicleExpense = round2(monthlyVehicleExpense)
+  monthlyDriverSalary = round2(monthlyDriverSalary)
+  const monthlyExpense = round2(monthlyVehicleExpense + monthlyDriverSalary)
   const monthlyProfit = round2(monthlyPaid - monthlyExpense)
 
   // Seri 12 bulan untuk tahun terpilih
@@ -175,9 +199,21 @@ export default defineEventHandler(async (event) => {
       expenseCount += 1
     }
 
+    let driverSalary = 0
+    let driverSalaryCount = 0
+    for (const row of loadRows) {
+      if (!String(row.loadDate || '').startsWith(key)) continue
+      const fee = Number(row.driverFee) || 0
+      if (fee <= 0) continue
+      driverSalary += fee
+      driverSalaryCount += 1
+    }
+
     const rBilled = round2(billed)
     const rPaid = round2(paid)
-    const rExpense = round2(expense)
+    const rVehicleExpense = round2(expense)
+    const rDriverSalary = round2(driverSalary)
+    const rExpense = round2(rVehicleExpense + rDriverSalary)
 
     return {
       month: key,
@@ -185,21 +221,24 @@ export default defineEventHandler(async (event) => {
       label: `${BULAN_INDONESIA[idx]} ${selectedYear}`,
       billed: rBilled,
       paid: rPaid,
+      vehicleExpense: rVehicleExpense,
+      driverSalary: rDriverSalary,
       expense: rExpense,
       profit: round2(rPaid - rExpense),
       profitBilled: round2(rBilled - rExpense),
       invoiceCount,
-      expenseCount,
+      expenseCount: expenseCount + driverSalaryCount,
     }
   })
 
   const yearlyBilled = round2(monthlySeries.reduce((sum, m) => sum + m.billed, 0))
   const yearlyPaid = round2(monthlySeries.reduce((sum, m) => sum + m.paid, 0))
+  const yearlyDriverSalary = round2(monthlySeries.reduce((sum, m) => sum + m.driverSalary, 0))
   const yearlyExpense = round2(monthlySeries.reduce((sum, m) => sum + m.expense, 0))
   const yearlyProfit = round2(yearlyPaid - yearlyExpense)
 
-  // Komposisi pengeluaran per kategori untuk tahun terpilih
-  const catMap = new Map<ExpenseCategory, { category: ExpenseCategory; label: string; total: number; count: number }>()
+  // Komposisi pengeluaran per kategori untuk tahun terpilih (termasuk Gaji Supir)
+  const catMap = new Map<string, { category: string; label: string; total: number; count: number }>()
   for (const row of expenseRows) {
     if (!String(row.expenseDate || '').startsWith(`${selectedYear}-`)) continue
     const cat = row.category as ExpenseCategory
@@ -212,6 +251,20 @@ export default defineEventHandler(async (event) => {
     curr.total += Number(row.amount) || 0
     curr.count += 1
     catMap.set(cat, curr)
+  }
+  for (const row of loadRows) {
+    if (!String(row.loadDate || '').startsWith(`${selectedYear}-`)) continue
+    const fee = Number(row.driverFee) || 0
+    if (fee <= 0) continue
+    const curr = catMap.get('gaji_supir') || {
+      category: 'gaji_supir',
+      label: 'Gaji Supir (Muatan)',
+      total: 0,
+      count: 0,
+    }
+    curr.total += fee
+    curr.count += 1
+    catMap.set('gaji_supir', curr)
   }
   const expenseByCategory = Array.from(catMap.values())
     .map((item) => ({ ...item, total: round2(item.total) }))
@@ -239,11 +292,15 @@ export default defineEventHandler(async (event) => {
       monthlyBilled,
       monthlyPaid,
       monthlyInvoiceCount,
+      monthlyVehicleExpense,
+      monthlyDriverSalary,
+      monthlyDriverSalaryCount,
       monthlyExpense,
       monthlyExpenseCount,
       monthlyProfit,
       yearlyBilled,
       yearlyPaid,
+      yearlyDriverSalary,
       yearlyExpense,
       yearlyProfit,
     },

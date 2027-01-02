@@ -2,9 +2,11 @@
 import {
   ArrowUpRight,
   Clock,
+  Download,
   FileBarChart2,
   FileText,
   MessageSquareText,
+  Printer,
   ReceiptText,
   RefreshCw,
   TrendingDown,
@@ -17,6 +19,7 @@ import {
   DOCUMENT_STATUS_LABELS,
   formatDateId,
   formatRupiah,
+  todayIso,
   type DocumentStatus,
 } from '#shared/documents'
 import {
@@ -69,7 +72,10 @@ interface Overview {
     monthlyBilled: number
     monthlyPaid: number
     monthlyInvoiceCount: number
-    monthlyExpense: number
+    monthlyVehicleExpense?: number
+  monthlyDriverSalary?: number
+  monthlyDriverSalaryCount?: number
+  monthlyExpense: number
     monthlyExpenseCount: number
     monthlyProfit: number
     yearlyBilled: number
@@ -120,6 +126,107 @@ const { data, pending, error, refresh } = await useFetch<Overview>('/api/admin/o
   query: computed(() => ({ year: selectedYear.value })),
 })
 
+/* ---------------- Laporan Ringkasan (Filter Mingguan / Tanggal) ---------------- */
+const toLocalIso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+const getThisWeekRange = () => {
+  const now = new Date()
+  const day = now.getDay()
+  const diffToMonday = day === 0 ? -6 : 1 - day
+  const monday = new Date(now)
+  monday.setDate(now.getDate() + diffToMonday)
+  const sunday = new Date(monday)
+  sunday.setDate(monday.getDate() + 6)
+  return { from: toLocalIso(monday), to: toLocalIso(sunday) }
+}
+
+const getThisMonthRange = () => {
+  const now = new Date()
+  const from = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`
+  return { from, to: todayIso(now) }
+}
+
+const getLast30DaysRange = () => {
+  const end = new Date()
+  const start = new Date(end)
+  start.setDate(start.getDate() - 29)
+  return { from: toLocalIso(start), to: toLocalIso(end) }
+}
+
+const initialWeek = getThisWeekRange()
+const reportPreset = ref<'week' | '30_days' | 'month' | 'custom'>('week')
+const reportFrom = ref(initialWeek.from)
+const reportTo = ref(initialWeek.to)
+
+const setReportPreset = (preset: 'week' | '30_days' | 'month') => {
+  reportPreset.value = preset
+  const range = preset === 'week'
+    ? getThisWeekRange()
+    : preset === '30_days'
+      ? getLast30DaysRange()
+      : getThisMonthRange()
+  reportFrom.value = range.from
+  reportTo.value = range.to
+}
+
+interface SummaryReportData {
+  period: { dateFrom: string; dateTo: string; label: string }
+  summary: {
+    invoiceCount: number
+    totalBilled: number
+    totalPaid: number
+    vehicleExpenseCount: number
+    vehicleExpenseTotal: number
+    loadCount: number
+    driverSalaryCount: number
+    driverSalaryTotal: number
+    totalExpense: number
+    profit: number
+    profitBilled: number
+  }
+}
+
+const { data: periodReportData, pending: periodReportPending } = await useFetch<SummaryReportData>(
+  '/api/admin/summary-report',
+  {
+    key: 'admin-dashboard-summary-report',
+    query: computed(() => ({
+      dateFrom: reportFrom.value,
+      dateTo: reportTo.value,
+    })),
+  },
+)
+
+const periodSummary = computed(() => periodReportData.value?.summary ?? null)
+const summaryPrintUrl = computed(
+  () => `/admin/cetak/laporan-ringkasan?dateFrom=${encodeURIComponent(reportFrom.value)}&dateTo=${encodeURIComponent(reportTo.value)}`,
+)
+
+const exportSummaryCsv = () => {
+  const s = periodSummary.value
+  if (!s || !import.meta.client) return
+  const rows = [
+    ['Komponen', 'Jumlah', 'Nominal (Rp)'],
+    ['Pendapatan Invoice (Diterima)', s.invoiceCount, s.totalPaid],
+    ['Tagihan Invoice (Total)', s.invoiceCount, s.totalBilled],
+    ['Pengeluaran Armada', s.vehicleExpenseCount, s.vehicleExpenseTotal],
+    ['Gaji Supir (Muatan)', s.driverSalaryCount, s.driverSalaryTotal],
+    ['Total Pengeluaran', s.vehicleExpenseCount + s.driverSalaryCount, s.totalExpense],
+    ['Laba Bersih', '', s.profit],
+  ]
+  const csv = `\uFEFF${rows.map((r) => r.join(',')).join('\r\n')}`
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `laporan-ringkasan-${reportFrom.value}-sd-${reportTo.value}.csv`
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
+}
+
 const stats = computed(() => data.value?.stats)
 const series = computed(() => data.value?.monthlySeries ?? [])
 const categories = computed(() => data.value?.expenseByCategory ?? [])
@@ -160,9 +267,11 @@ const cards = computed(() => {
       valueClass: 'text-ink',
     },
     {
-      label: 'Pengeluaran Kendaraan (Bulan Ini)',
+      label: 'Pengeluaran (Bulan Ini)',
       value: s ? formatRupiah(s.monthlyExpense) : '—',
-      sub: s ? `${s.monthlyExpenseCount} transaksi · ${s.activeVehicles} armada aktif` : 'Memuat data...',
+      sub: s
+        ? `Armada ${formatRupiah(s.monthlyVehicleExpense ?? s.monthlyExpense)} · Gaji Supir ${formatRupiah(s.monthlyDriverSalary ?? 0)}`
+        : 'Memuat data...',
       icon: Wallet,
       to: '/admin/pengeluaran',
       iconClass: 'bg-[#fff1d6] text-[#9a5b00]',
@@ -371,6 +480,139 @@ const quickLinks = [
           <p class="mt-1 text-[12px] leading-relaxed text-ink-soft">{{ card.sub }}</p>
         </NuxtLink>
       </div>
+
+      <!-- Laporan Ringkasan (Filter Mingguan / Tanggal Kustom) -->
+      <section class="admin-card mt-5 p-5 sm:p-6">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p class="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-brand">Laporan Ringkasan</p>
+            <h2 class="mt-1 font-display text-[19px] font-extrabold tracking-[-0.03em] text-ink">
+              Rekap Pendapatan, Pengeluaran &amp; Gaji Supir
+            </h2>
+            <p class="mt-0.5 text-[12.5px] text-ink-soft">
+              Periode: <strong>{{ periodReportData?.period?.label || `${reportFrom} – ${reportTo}` }}</strong>
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              class="admin-btn admin-btn--soft admin-btn--sm"
+              :disabled="!periodSummary"
+              @click="exportSummaryCsv"
+            >
+              <Download class="h-3.5 w-3.5" :stroke-width="2.2" />
+              <span>Export CSV</span>
+            </button>
+            <NuxtLink
+              :to="summaryPrintUrl"
+              target="_blank"
+              class="admin-btn admin-btn--brand admin-btn--sm"
+            >
+              <Printer class="h-3.5 w-3.5" :stroke-width="2.2" />
+              <span>Cetak / PDF</span>
+            </NuxtLink>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-black/[0.06] pt-4">
+          <div class="inline-flex rounded-full border border-black/[0.08] bg-cream p-1">
+            <button
+              type="button"
+              class="rounded-full px-3 py-1.5 text-[11.5px] font-extrabold transition"
+              :class="reportPreset === 'week' ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'"
+              @click="setReportPreset('week')"
+            >
+              Minggu Ini
+            </button>
+            <button
+              type="button"
+              class="rounded-full px-3 py-1.5 text-[11.5px] font-extrabold transition"
+              :class="reportPreset === '30_days' ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'"
+              @click="setReportPreset('30_days')"
+            >
+              30 Hari
+            </button>
+            <button
+              type="button"
+              class="rounded-full px-3 py-1.5 text-[11.5px] font-extrabold transition"
+              :class="reportPreset === 'month' ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'"
+              @click="setReportPreset('month')"
+            >
+              Bulan Ini
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-[12px]">
+            <span class="font-bold text-ink-soft">Pilih tanggal:</span>
+            <input
+              v-model="reportFrom"
+              type="date"
+              class="admin-input !h-9 !w-auto px-3 text-[12.5px]"
+              @change="reportPreset = 'custom'"
+            />
+            <span class="text-ink-soft">s/d</span>
+            <input
+              v-model="reportTo"
+              type="date"
+              class="admin-input !h-9 !w-auto px-3 text-[12.5px]"
+              @change="reportPreset = 'custom'"
+            />
+          </div>
+        </div>
+
+        <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div class="rounded-2xl border border-black/[0.06] bg-[#f8faf8] p-3.5">
+            <p class="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Pendapatan Diterima</p>
+            <p class="mt-1.5 font-display text-[17px] font-extrabold text-ink">
+              {{ periodReportPending && !periodSummary ? '…' : formatRupiah(periodSummary?.totalPaid ?? 0) }}
+            </p>
+            <p class="mt-0.5 text-[11px] text-ink-soft">{{ periodSummary?.invoiceCount ?? 0 }} invoice</p>
+          </div>
+
+          <div class="rounded-2xl border border-black/[0.06] bg-[#f8faf8] p-3.5">
+            <p class="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Pengeluaran Armada</p>
+            <p class="mt-1.5 font-display text-[17px] font-extrabold text-ink">
+              {{ periodReportPending && !periodSummary ? '…' : formatRupiah(periodSummary?.vehicleExpenseTotal ?? 0) }}
+            </p>
+            <p class="mt-0.5 text-[11px] text-ink-soft">{{ periodSummary?.vehicleExpenseCount ?? 0 }} transaksi</p>
+          </div>
+
+          <div class="rounded-2xl border border-black/[0.06] bg-[#f8faf8] p-3.5">
+            <p class="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Gaji Supir</p>
+            <p class="mt-1.5 font-display text-[17px] font-extrabold text-ink">
+              {{ periodReportPending && !periodSummary ? '…' : formatRupiah(periodSummary?.driverSalaryTotal ?? 0) }}
+            </p>
+            <p class="mt-0.5 text-[11px] text-ink-soft">{{ periodSummary?.loadCount ?? 0 }} muatan</p>
+          </div>
+
+          <div class="rounded-2xl border border-[#f5d89e] bg-[#fff9ec] p-3.5">
+            <p class="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-[#9a5b00]">Total Pengeluaran</p>
+            <p class="mt-1.5 font-display text-[17px] font-extrabold text-[#9a5b00]">
+              {{ periodReportPending && !periodSummary ? '…' : formatRupiah(periodSummary?.totalExpense ?? 0) }}
+            </p>
+            <p class="mt-0.5 text-[11px] text-[#9a5b00]/80">Armada + Gaji Supir</p>
+          </div>
+
+          <div
+            class="rounded-2xl border p-3.5"
+            :class="(periodSummary?.profit ?? 0) >= 0 ? 'border-brand/25 bg-brand-soft/50' : 'border-red-200 bg-red-50'"
+          >
+            <p
+              class="text-[10.5px] font-extrabold uppercase tracking-[0.12em]"
+              :class="(periodSummary?.profit ?? 0) >= 0 ? 'text-brand-dark' : 'text-[#b42318]'"
+            >
+              Laba Bersih
+            </p>
+            <p
+              class="mt-1.5 font-display text-[17px] font-extrabold"
+              :class="(periodSummary?.profit ?? 0) >= 0 ? 'text-brand-dark' : 'text-[#b42318]'"
+            >
+              {{ periodReportPending && !periodSummary ? '…' : formatRupiah(periodSummary?.profit ?? 0) }}
+            </p>
+            <p class="mt-0.5 text-[11px] text-ink-soft">Diterima − Total keluar</p>
+          </div>
+        </div>
+      </section>
 
       <!-- Summary Report Charts -->
       <div class="mt-5 grid gap-5 xl:grid-cols-[1.5fr_0.9fr]">
