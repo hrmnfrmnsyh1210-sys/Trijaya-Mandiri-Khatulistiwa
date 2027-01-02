@@ -638,6 +638,7 @@ onMounted(() => {
 
 .sig-grid {
   margin-top: 28px;
+  padding-bottom: 18px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 32px;
@@ -661,7 +662,15 @@ onMounted(() => {
 }
 
 .sig-space {
-  height: 60px;
+  position: relative;
+  height: 76px;
+}
+
+.sig-space :deep(.doc-stamp) {
+  left: 50%;
+  top: 50%;
+  height: 100%;
+  transform: translate(-50%, -50%);
 }
 
 .sig-name {
